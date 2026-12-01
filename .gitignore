@@ -1,0 +1,17 @@
+# CLion / CMake
+.idea/
+cmake-build-*/
+build/
+build_ci/
+
+# Exécutables et objets
+*.exe
+*.o
+*.out
+
+# Systèmes
+.DS_Store
+Thumbs.db
+
+# Secrets : ne jamais commiter de jeton
+.env
