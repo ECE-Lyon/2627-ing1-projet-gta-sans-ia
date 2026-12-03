@@ -1,0 +1,44 @@
+# Vérifie que CMakeLists.txt fonctionne comme chez les étudiants : téléchargement et compilation
+# d'Allegro, puis du jeu et des tests, sous Windows (MinGW), macOS et Linux.
+# Lancement MANUEL uniquement (onglet Actions -> « Compilation complète » -> Run workflow),
+# car la compilation d'Allegro prend plusieurs minutes.
+
+name: Compilation complète (Windows, Mac, Linux)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  compiler:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v5
+
+      - name: Dépendances d'Allegro (Linux seulement)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends libx11-dev libxcursor-dev libxrandr-dev \
+            libxinerama-dev libxi-dev libgl1-mesa-dev libglu1-mesa-dev libpng-dev libjpeg-dev
+
+      - name: Configurer (télécharge et compile Allegro)
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            cmake -S . -B build -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Debug
+          else
+            cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
+          fi
+
+      - name: Compiler le jeu et les tests
+        run: cmake --build build --parallel
+
+      - name: Lancer les tests
+        # Seul test_carte passe d'emblée : les autres attendent les parties TODO(etudiant).
+        run: ctest --test-dir build -R test_carte --output-on-failure

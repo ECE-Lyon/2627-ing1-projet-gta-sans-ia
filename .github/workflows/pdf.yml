@@ -1,0 +1,47 @@
+# Régénère docs/sujet.pdf (le README et toutes les pages en annexe) quand une page change.
+# Ne tourne que dans le dépôt modèle : dans les dépôts d'équipe, le PDF reste celui du modèle.
+# Ne pas modifier ce fichier (voir README § 1).
+
+name: PDF du sujet
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "**.md"
+      - "docs/images/**"
+      - "docs/generer_pdf.py"
+  workflow_dispatch:
+
+concurrency:
+  group: pdf-du-sujet
+  cancel-in-progress: true
+
+jobs:
+  pdf:
+    if: github.repository == 'ECE-Lyon/2627-ing1-projet-gta-sans-ia'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v5
+
+      - name: Installer pandoc et les polices (dont les émojis)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends pandoc fonts-dejavu fonts-noto-color-emoji
+
+      - name: Générer le PDF
+        run: python3 docs/generer_pdf.py
+
+      - name: Enregistrer le PDF dans le dépôt
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/sujet.pdf
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "PDF du sujet régénéré"
+          git pull --rebase -q origin main
+          git push
