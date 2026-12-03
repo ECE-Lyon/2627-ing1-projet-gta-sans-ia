@@ -42,7 +42,7 @@ Le travail se fait sur GitHub, comme en entreprise : une **issue** (un ticket) p
 - Chaque ligne a un auteur, que Git retrouve (`git blame`) : à l'oral, on vous interroge d'abord sur les vôtres.
 
 > [!NOTE]
-> Pourquoi ? Parce que l'oral porte à 100 % sur votre compréhension : une ligne que vous n'avez pas écrite est une ligne que vous ne saurez pas expliquer. Il existe une version de ce projet où Claude sert de tuteur ; votre enseignant vous dit laquelle suivre.
+> Pourquoi ? Parce que l'oral porte à 100 % sur votre compréhension : une ligne que vous n'avez pas écrite est une ligne que vous ne saurez pas expliquer. Il existe aussi une version de ce projet **avec IA**, où Claude sert de tuteur : [`2627-ing1-projet-gta`](https://github.com/ECE-Lyon/2627-ing1-projet-gta). C'est à votre équipe de choisir entre les deux, avant de créer votre dépôt (la version avec IA demande un compte Claude payant dans l'équipe).
 
 ![2. Le jeu](docs/images/bandeaux/02-jeu.jpg)
 
