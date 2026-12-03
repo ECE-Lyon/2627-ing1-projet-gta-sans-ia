@@ -165,6 +165,9 @@ int objectifMission(const Partie *pPartie, float *pX, float *pY) {
  *               aller au départ -> « Récupérez la mallette » ou « Empruntez une <modèle> » ;
  *               aller à l'arrivée -> « Livrez la mallette (<récompense> $) » ou « Livrez la <modèle> chez le receleur » ;
  *               réussie, ratée -> un petit mot. Le texte ne doit JAMAIS dépasser tailleTexte caractères (avec le '\0').
+ *             Ces phrases sont des exemples : écrivez-les dans le ton de votre univers. Les tests vérifient seulement
+ *             que la consigne contient : le mot « cabine » s'il n'y a pas de mission ; le mot « mallette » pour une mission
+ *             mallette ; le nom du modèle demandé pour une mission voiture ; la récompense pendant une livraison.
  * Reçoit    : La partie (non modifiée), un tableau de caractères texte (modifié) et sa taille tailleTexte.
  * Renvoie   : rien (le texte est écrit dans le tableau).
  * Exemples  : mission mallette en livraison, récompense 350 -> « Livrez la mallette (350 $) »

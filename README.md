@@ -73,7 +73,7 @@ Par défaut, votre jeu est *Vice Circuit*, avec Volt et sa police cartoon. Vous 
 | | Comment |
 |---|---|
 | **Le nom du jeu et son slogan** | `NOM_DU_JEU` et `SLOGAN_DU_JEU`, dans `logique/parametres.h` |
-| **Les textes à l'écran** | plusieurs phrases affichées pendant la partie sont écrites par **vous**, dans vos parties : la consigne en bas de l'écran (bloc E, partie 4) et les messages des blocs E (partie 2), F (partie 4) et G (partie 5). Rédigez-les dans le ton de votre univers, par exemple « Le patron veut sa mallette, et vite ! » plutôt que « Récupérez la mallette ». Gardez seulement ce que vérifient les tests : les mots « cabine » et « mallette », le nom du modèle de voiture et la récompense |
+| **Les textes à l'écran** | certaines phrases affichées pendant la partie sont écrites par **vous**, dans vos parties : la consigne en bas de l'écran (bloc E, partie 4) et quelques messages (blocs E, F et G). Les mots sont libres : écrivez-les dans le ton de votre univers. Seule contrainte : garder les informations que demande la spécification de la partie (par exemple, la consigne d'une mission voiture doit nommer le modèle de voiture demandé) |
 | **Les noms des lieux** | les quartiers et les monuments affichés sont dans `moteur/lieux.c` : vous pouvez les renommer (sans toucher aux numéros de lignes et de colonnes) |
 | **Les images** | remplacez des fichiers de `assets/images/` en gardant le même nom et la même taille ([détails](assets/images/LISEZMOI.md)) |
 
