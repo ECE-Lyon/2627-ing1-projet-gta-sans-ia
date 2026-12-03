@@ -1,13 +1,16 @@
-# Questions de compréhension — bloc E : Les missions (étape 3)
+# Questions de compréhension — bloc E : Les missions (semaine 3)
 
 > Chaque membre répond **seul**, **avec ses mots**, aux 3 questions de **sa** partie, puis commite ce fichier **depuis son propre compte**. Une réponse recopiée ou générée ne vous aidera pas à l'oral : on vous posera ces questions, et d'autres.
 
-| Partie | Membre (prénom et login) | Niveau d'indice utilisé (0 à 3) |
-|---|---|---|
-| 1 — Une mission au hasard | | |
-| 2 — La machine à états | | |
-| 3 — Chrono et récompenses | | |
-| 4 — Consigne et objectif | | |
+Le tableau garde la trace de qui a fait quoi : au bloc suivant, personne ne reprend le même type de partie, et ce n'est pas toujours la même personne qui fait deux parties.
+
+| Partie | Type | Membre (prénom et @login) | Deux parties dans ce bloc ? | Niveau d'indice utilisé (0 à 3) |
+|---|---|---|---|---|
+| 1 — Une mission au hasard | hasard | | | |
+| 2 — La machine à états | règles | | | |
+| 3 — Chrono et récompenses | règles | | | |
+| 4 — Les textes de la consigne | affichage | | | |
+| 5 — La cabine et la flèche | hasard | | | |
 
 ## Partie 1 — Une mission au hasard
 
@@ -16,7 +19,7 @@
 Réponse :
 
 
-**2. Décoder le code fourni.** Dans `choisirCabine` (`logique/mission.c`), comment la cabine qui sonne est-elle choisie ? Peut-elle être la même que la précédente ?
+**2. Décoder le code fourni.** Dans `trottoirAuHasardLoinDe` (`logique/mission.c`), pourquoi tire-t-on des cases dans un carré autour du point, plutôt que n'importe où sur la carte ? À quoi sert la deuxième boucle ?
 
 Réponse :
 
@@ -60,9 +63,26 @@ Réponse :
 Réponse :
 
 
-## Partie 4 — Consigne et objectif
+## Partie 4 — Les textes de la consigne
 
 **1. Votre partie.** Que se passe-t-il si `tailleTexte` est plus petit que la consigne ? Comment le test `testConsigneSelonLEtat` le vérifie-t-il ?
+
+Réponse :
+
+
+**2. Décoder le code fourni.** Dans `dessinerHud` (`moteur/affichage.c`), où la consigne est-elle dessinée ? Quelle taille de tableau le moteur vous donne-t-il, et pourquoi le chrono est-il affiché à part ?
+
+Réponse :
+
+
+**3. Une notion.** Qu'est-ce que le caractère `'\0'` à la fin d'une chaîne ? Que se passerait-il à l'affichage s'il manquait ?
+
+Réponse :
+
+
+## Partie 5 — La cabine et la flèche
+
+**1. Votre partie.** Que fait votre `choisirCabine` si toutes les cabines de la ville sont à plus de 45 cases du héros ? Le jeu reste-t-il jouable ?
 
 Réponse :
 

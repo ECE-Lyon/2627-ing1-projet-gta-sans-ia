@@ -1,5 +1,5 @@
 /*
- * peinture.h — ÉTAPE 4 (au choix) : le pistolet à peinture.
+ * peinture.h — bloc G : le pistolet à peinture.
  * Une boule de peinture aveugle les poursuivants quelques secondes, ou repeint les passants et les voitures.
  * Personne n'est blessé. Les fonctions qui l'utilisent sont dans partie.h.
  */

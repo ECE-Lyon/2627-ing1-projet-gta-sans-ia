@@ -1,5 +1,5 @@
 /*
- * police.c — ÉTAPE 3 (bloc F) : recherché !
+ * police.c — bloc F : recherché !
  */
 #include <stdio.h>
 #include <math.h>
@@ -30,7 +30,7 @@ void initialiserRecherche(Recherche *pRecherche) {
  * Exemples  : 3 étoiles + 4 -> ETOILES_MAX (5) ; 2 étoiles - 10 -> 0
  *             2 étoiles, pas vu pendant DUREE_BAISSE_ETOILE images -> 1 étoile
  * Pistes    : Quelle fonction de la boîte à outils garde une valeur entre 0 et ETOILES_MAX ?
- * Tests     : tests/test_police.c -> testEtoilesBornees, testLesEtoilesBaissentQuandOnNEstPasVu, testEtreVuRemetLeCompteurAZero
+ * Tests     : tests/test_police.c -> testEtoilesBornees, testLesEtoilesBaissentQuandOnNEstPasVu, testEtreVuRemetLeCompteurAZero, testHerosVuParLaPolice
  * Indices   : docs/indices/bloc-F.md (partie 1), à ouvrir niveau par niveau
  * ============================================================================================================== */
 void ajouterEtoiles(Recherche *pRecherche, int nombre) {
@@ -53,11 +53,15 @@ int herosVuParLaPolice(const Partie *pPartie) {
     return 0;
 }
 
-/* ===== Partie 2 : les poursuivants ===== */
+/* ===== Code fourni : les cartes des distances ===== */
+
+/* La file d'attente du parcours ne contient que les cases à moins de DISTANCE_MAX_POURSUITE pas du héros :
+ * il y en a au plus 2 * D * (D + 1) + 1 (un « losange » de rayon D). */
+#define TAILLE_FILE_POURSUITE (2 * DISTANCE_MAX_POURSUITE * (DISTANCE_MAX_POURSUITE + 1) + 1)
 
 void calculerDistancesVersHeros(Partie *pPartie) {
     /* La « file d'attente » du parcours : les cases à traiter, numérotées ligne * NB_COLONNES + colonne. */
-    int file[NB_LIGNES * NB_COLONNES];
+    int file[TAILLE_FILE_POURSUITE];
     int debut = 0, fin = 0;
     int ligne, colonne, direction, voisineL, voisineC, numero, type;
     int deltaL[4] = { 0, 1, 0, -1 };
@@ -82,6 +86,9 @@ void calculerDistancesVersHeros(Partie *pPartie) {
         debut++;
         ligne = numero / NB_COLONNES;
         colonne = numero % NB_COLONNES;
+        if (pPartie->distancesHeros[ligne][colonne] >= DISTANCE_MAX_POURSUITE) {
+            continue;   /* assez loin : on ne va pas plus loin */
+        }
         for (direction = 0; direction < 4; direction++) {
             voisineL = ligne + deltaL[direction];
             voisineC = colonne + deltaC[direction];
@@ -89,8 +96,9 @@ void calculerDistancesVersHeros(Partie *pPartie) {
             /* Les voitures de police suivent les routes ; elles ne passent par les trottoirs et l'herbe
              * qu'à moins de 3 cases du héros (sinon elles se coinceraient dans les passages étroits). */
             if (estSurLaCarte(voisineL, voisineC) && estPraticable(type) && pPartie->distancesHeros[voisineL][voisineC] == -1
-                && (type == CASE_ROUTE || type == CASE_PARKING || pPartie->distancesHeros[ligne][colonne] < 3)) {
-                pPartie->distancesHeros[voisineL][voisineC] = pPartie->distancesHeros[ligne][colonne] + 1;
+                && (type == CASE_ROUTE || type == CASE_PARKING || pPartie->distancesHeros[ligne][colonne] < 3)
+                && fin < TAILLE_FILE_POURSUITE) {
+                pPartie->distancesHeros[voisineL][voisineC] = (short) (pPartie->distancesHeros[ligne][colonne] + 1);
                 file[fin] = voisineL * NB_COLONNES + voisineC;   /* on l'ajoute à la fin de la file */
                 fin++;
             }
@@ -98,74 +106,97 @@ void calculerDistancesVersHeros(Partie *pPartie) {
     }
 }
 
-void calculerDistancesVersRoutes(Partie *pPartie) {
-    int file[NB_LIGNES * NB_COLONNES];
-    int debut = 0, fin = 0;
-    int ligne, colonne, direction, voisineL, voisineC, numero, type;
-    int deltaL[4] = { 0, 1, 0, -1 };
-    int deltaC[4] = { 1, 0, -1, 0 };
+/* (fonction interne) Améliore la distance de la case (ligne, colonne) grâce à sa voisine (voisineL, voisineC).
+ * Renvoie 1 si la distance a changé. */
+int ameliorerDistanceRoute(Partie *pPartie, int ligne, int colonne, int voisineL, int voisineC) {
+    short voisine;
+    short *pCase = &pPartie->distancesRoute[ligne][colonne];
 
-    /* Parcours en largeur qui part de TOUTES les cases de route à la fois (distance 0). */
+    if (!estSurLaCarte(voisineL, voisineC)) {
+        return 0;
+    }
+    voisine = pPartie->distancesRoute[voisineL][voisineC];
+    if (voisine >= 0 && (*pCase == -1 || voisine + 1 < *pCase)) {
+        *pCase = (short) (voisine + 1);
+        return 1;
+    }
+    return 0;
+}
+
+void calculerDistancesVersRoutes(Partie *pPartie) {
+    int ligne, colonne, type, change;
+
+    /* Distance 0 sur les routes, « inconnue » (-1) ailleurs. */
     for (ligne = 0; ligne < NB_LIGNES; ligne++) {
         for (colonne = 0; colonne < NB_COLONNES; colonne++) {
             type = pPartie->carte.cases[ligne][colonne];
-            if (type == CASE_ROUTE || type == CASE_PARKING) {
-                pPartie->distancesRoute[ligne][colonne] = 0;
-                file[fin] = ligne * NB_COLONNES + colonne;
-                fin++;
-            } else {
-                pPartie->distancesRoute[ligne][colonne] = -1;
-            }
+            pPartie->distancesRoute[ligne][colonne] = (type == CASE_ROUTE || type == CASE_PARKING) ? 0 : -1;
         }
     }
-    while (debut < fin) {
-        numero = file[debut];
-        debut++;
-        ligne = numero / NB_COLONNES;
-        colonne = numero % NB_COLONNES;
-        for (direction = 0; direction < 4; direction++) {
-            voisineL = ligne + deltaL[direction];
-            voisineC = colonne + deltaC[direction];
-            if (estSurLaCarte(voisineL, voisineC) && estPraticable(typeDeCase(&pPartie->carte, voisineL, voisineC))
-                && pPartie->distancesRoute[voisineL][voisineC] == -1) {
-                pPartie->distancesRoute[voisineL][voisineC] = pPartie->distancesRoute[ligne][colonne] + 1;
-                file[fin] = voisineL * NB_COLONNES + voisineC;
-                fin++;
+    /* On balaie la carte dans un sens (depuis les voisines du haut et de gauche), puis dans l'autre
+     * (du bas et de droite), jusqu'à ce que plus rien ne change. Sans file d'attente : économe en mémoire. */
+    do {
+        change = 0;
+        for (ligne = 0; ligne < NB_LIGNES; ligne++) {
+            for (colonne = 0; colonne < NB_COLONNES; colonne++) {
+                if (estPraticable(pPartie->carte.cases[ligne][colonne])) {
+                    change = change + ameliorerDistanceRoute(pPartie, ligne, colonne, ligne - 1, colonne);
+                    change = change + ameliorerDistanceRoute(pPartie, ligne, colonne, ligne, colonne - 1);
+                }
             }
         }
-    }
+        for (ligne = NB_LIGNES - 1; ligne >= 0; ligne--) {
+            for (colonne = NB_COLONNES - 1; colonne >= 0; colonne--) {
+                if (estPraticable(pPartie->carte.cases[ligne][colonne])) {
+                    change = change + ameliorerDistanceRoute(pPartie, ligne, colonne, ligne + 1, colonne);
+                    change = change + ameliorerDistanceRoute(pPartie, ligne, colonne, ligne, colonne + 1);
+                }
+            }
+        }
+    } while (change);
 }
 
-/* (fonction interne) Valeur de la carte des distances choisie (vers le héros, ou vers la route). */
+/* ===== Partie 3 : suivre la carte des distances ===== */
+
+/* ===== TODO(etudiant) — Bloc F — Partie 3 : La poursuite =====================================================
+ * But       : La police ne fonce pas à travers les immeubles : elle suit une « carte des distances » (déjà calculée par le
+ *             code fourni : pour chaque case, le nombre de cases à parcourir par les routes pour rejoindre le héros, ou -1).
+ *             valeurDistance : la valeur de la carte des distances en (ligne, colonne) : distancesHeros si versLaRoute vaut 0,
+ *             distancesRoute (vers la route la plus proche) s'il vaut 1 ; -1 si la case est hors de la carte.
+ *             descendreDistances : nbPas fois, passer de la case (*pLigne, *pColonne) à sa voisine (haut, bas, gauche,
+ *             droite) dont la distance est la plus petite, sans jamais aller sur une case à -1 (inaccessible). Si aucune
+ *             voisine n'est meilleure, on reste sur place.
+ * Reçoit    : La partie (non modifiée), versLaRoute (0 ou 1), une case ; pour descendreDistances, nbPas et la case de
+ *             départ (*pLigne, *pColonne), MODIFIÉE : à la fin, c'est la case d'arrivée.
+ * Renvoie   : valeurDistance : un nombre de cases, ou -1. descendreDistances : rien.
+ * Exemples  : distancesHeros[50][60] = 7 -> valeurDistance(partie, 0, 50, 60) -> 7 ; valeurDistance(partie, 0, -1, 60) -> -1
+ *             chemin 4, 3, 2, 1, 0 de (50, 60) à (52, 62) : 2 pas depuis (50, 60) -> (50, 62) ; 10 pas de plus -> (52, 62)
+ *             case à 5 entourée de cases à -1 sauf une voisine à 4 -> on va sur la 4, puis on n'en bouge plus
+ * Pistes    : estSurLaCarte (carte.h) dit si une case existe. Pourquoi -1, « plus petit que tout », est-il un piège ?
+ *             Comment parcourir les 4 voisines avec deux petits tableaux de décalages ?
+ * Tests     : tests/test_police.c -> testValeurDistance, testDescendreLesDistances, testDescendreSansPasserParLesMurs, testLaPoliceSeRapproche
+ * Indices   : docs/indices/bloc-F.md (partie 3), à ouvrir niveau par niveau
+ * ============================================================================================================== */
 int valeurDistance(const Partie *pPartie, int versLaRoute, int ligne, int colonne) {
-    if (!estSurLaCarte(ligne, colonne)) {
-        return -1;
-    }
-    return versLaRoute ? pPartie->distancesRoute[ligne][colonne] : pPartie->distancesHeros[ligne][colonne];
+    /* Les lignes (void) évitent l'avertissement « paramètre inutilisé » : effacez-les quand vous codez. */
+    (void) pPartie;
+    (void) versLaRoute;
+    (void) ligne;
+    (void) colonne;
+    return -1;
 }
 
-/* (fonction interne) « Descend » une carte des distances de nbPas cases depuis (*pLigne, *pColonne). */
+/* TODO(etudiant) — Bloc F — Partie 3 (même spécification que valeurDistance) */
 void descendreDistances(const Partie *pPartie, int versLaRoute, int nbPas, int *pLigne, int *pColonne) {
-    int pas, direction, voisineL, voisineC, meilleureL, meilleureC, valeur;
-    int deltaL[4] = { 0, 1, 0, -1 };
-    int deltaC[4] = { 1, 0, -1, 0 };
-
-    for (pas = 0; pas < nbPas; pas++) {
-        meilleureL = *pLigne;
-        meilleureC = *pColonne;
-        for (direction = 0; direction < 4; direction++) {
-            voisineL = *pLigne + deltaL[direction];
-            voisineC = *pColonne + deltaC[direction];
-            valeur = valeurDistance(pPartie, versLaRoute, voisineL, voisineC);
-            if (valeur >= 0 && valeur < valeurDistance(pPartie, versLaRoute, meilleureL, meilleureC)) {
-                meilleureL = voisineL;
-                meilleureC = voisineC;
-            }
-        }
-        *pLigne = meilleureL;
-        *pColonne = meilleureC;
-    }
+    /* Les lignes (void) évitent l'avertissement « paramètre inutilisé » : effacez-les quand vous codez. */
+    (void) pPartie;
+    (void) versLaRoute;
+    (void) nbPas;
+    (void) pLigne;
+    (void) pColonne;
 }
+
+/* ===== Code fourni : où va la police ===== */
 
 void pointDePassagePolice(const Partie *pPartie, const Vehicule *pVehicule, float *pX, float *pY) {
     int ligne = pixelVersCase(pVehicule->y);
@@ -188,6 +219,8 @@ void pointDePassagePolice(const Partie *pPartie, const Vehicule *pVehicule, floa
     *pY = centreDeCase(ligne);
 }
 
+/* ===== Partie 2 : faire apparaître la police ===== */
+
 /* ===== TODO(etudiant) — Bloc F — Partie 2 : La police arrive =================================================
  * But       : Faire apparaître une voiture de police sur une voie (pas un carrefour), entre 16 et 30 cases du héros (hors
  *             de l'écran, mais pas trop loin), là où il n'y a pas déjà un véhicule à moins de 2,5 cases. Elle est tournée
@@ -198,7 +231,7 @@ void pointDePassagePolice(const Partie *pPartie, const Vehicule *pVehicule, floa
  *             case tirée à 10 cases du héros -> trop près, autre essai
  * Pistes    : C'est très proche de apparitionVehiculeTrafic (bloc D) : relisez-la. Qu'est-ce qui change ?
  *             initialiserVehicule(pVehicule, MODELE_POLICE, ROLE_POLICE, x, y, angleDeDirection(voie)).
- * Tests     : tests/test_police.c -> testLaPoliceApparaitLoin, testPasDePoliceSansPlace, testLaPoliceSeRapproche
+ * Tests     : tests/test_police.c -> testLaPoliceApparaitLoin, testPasDePoliceSansPlace, testLaPoliceDansLeSensDeLaVoie
  * Indices   : docs/indices/bloc-F.md (partie 2), à ouvrir niveau par niveau
  * ============================================================================================================== */
 int apparitionPolice(Partie *pPartie) {
@@ -206,6 +239,8 @@ int apparitionPolice(Partie *pPartie) {
     (void) pPartie;
     return -1;
 }
+
+/* ===== Code fourni : piloter une voiture de police ===== */
 
 void piloterPolice(Partie *pPartie, int indice) {
     Vehicule *pVehicule = &pPartie->vehicules[indice];
@@ -252,9 +287,9 @@ void piloterPolice(Partie *pPartie, int indice) {
     }
 }
 
-/* ===== Partie 3 : l'arrestation ===== */
+/* ===== Partie 4 : l'arrestation ===== */
 
-/* ===== TODO(etudiant) — Bloc F — Partie 3 : L'arrestation ====================================================
+/* ===== TODO(etudiant) — Bloc F — Partie 4 : L'arrestation ====================================================
  * But       : verifierArrestation : le héros est « coincé » si une voiture de police active et non aveuglée est à moins de
  *             DISTANCE_ARRESTATION de lui (à pied ; distanceAuVehicule), ou, s'il est en voiture, à moins de
  *             DISTANCE_ARRESTATION + la largeur de sa voiture alors qu'il roule à moins de 1,5. Coincé avec des étoiles :
@@ -272,22 +307,36 @@ void piloterPolice(Partie *pPartie, int indice) {
  * Pistes    : Fonctions utiles : vehiculeDuHeros, distanceAuVehicule, caracteristiquesModele, initialiserRecherche,
  *             initialiserJoueur, afficherMessage, snprintf.
  * Tests     : tests/test_police.c -> testArrestationAPied, testPasDArrestationSiLaPoliceEstAveuglee, testSanctionDeLArrestation, testFinDePartieSansChance
- * Indices   : docs/indices/bloc-F.md (partie 3), à ouvrir niveau par niveau
+ * Indices   : docs/indices/bloc-F.md (partie 4), à ouvrir niveau par niveau
  * ============================================================================================================== */
 void verifierArrestation(Partie *pPartie) {
     /* Les lignes (void) évitent l'avertissement « paramètre inutilisé » : effacez-les quand vous codez. */
     (void) pPartie;
 }
 
-/* TODO(etudiant) — Bloc F — Partie 3 (même spécification que verifierArrestation) */
+/* TODO(etudiant) — Bloc F — Partie 4 (même spécification que verifierArrestation) */
 void appliquerArrestation(Partie *pPartie) {
     /* Les lignes (void) évitent l'avertissement « paramètre inutilisé » : effacez-les quand vous codez. */
     (void) pPartie;
 }
 
-/* ===== Bonus : le garage de peinture ===== */
+/* ===== Bloc G — Partie 5 : le garage de peinture ===== */
 
-/* TODO(etudiant) — Bloc G — Partie 4 (même spécification que peindreVehicule) */
+/* ===== TODO(etudiant) — Bloc G — Partie 5 : Le garage de peinture ============================================
+ * But       : Si le héros est EN VOITURE sur une case CASE_GARAGE et qu'il a des étoiles : s'il a au moins PRIX_PEINTURE $,
+ *             il paie, ses étoiles tombent à 0 (compteur de baisse aussi), sa voiture change de couleur (au hasard, mais
+ *             jamais la même) et est réparée (degats = 0), et un message le félicite ; sinon, un message rappelle le prix
+ *             (seulement si aucun message n'est déjà affiché, sinon il clignoterait à chaque image).
+ * Reçoit    : pPartie (modifiée : argent, recherche, véhicule du héros, message).
+ * Renvoie   : rien.
+ * Exemples  : au garage, en voiture de couleur 2, 500 $ et 3 étoiles -> 500 - PRIX_PEINTURE $, 0 étoile, couleur différente de 2
+ *             au garage avec PRIX_PEINTURE - 1 $ -> rien ne change (sauf le message)
+ *             deuxième passage : plus d'étoile -> on ne paie pas deux fois ; à pied au garage -> rien
+ * Pistes    : Commencez par toutes les raisons de ne rien faire (un return pour chacune).
+ *             Couleur différente au hasard : que vaut (couleur + hasardEntre(1, NB - 1)) % NB ?
+ * Tests     : tests/test_peinture.c -> testGarageRepeintLaVoiture, testGarageSansAssezDArgent, testGarageNeFaitPasPayerDeuxFois, testPasDeGarageAPied
+ * Indices   : docs/indices/bloc-G.md (partie 5), à ouvrir niveau par niveau
+ * ============================================================================================================== */
 void verifierGaragePeinture(Partie *pPartie) {
     /* Les lignes (void) évitent l'avertissement « paramètre inutilisé » : effacez-les quand vous codez. */
     (void) pPartie;

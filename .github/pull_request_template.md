@@ -1,4 +1,9 @@
+<!-- Ce modèle sert aux PR d'une partie (votre code, vers la branche bloc-X) et à la PR finale bloc-X -> main.
+     Pour une petite PR (EQUIPE.md, SCRUM.md, UNIVERS.md…), effacez tout ce texte
+     et décrivez votre changement en une phrase. -->
+
 ## Issue liée
+<!-- Pour la PR finale bloc-X -> main : « Closes #7 » fermera l'issue n° 7 quand cette Pull Request (PR) sera fusionnée. -->
 Closes #
 
 ## Ce que fait cette PR
@@ -12,7 +17,11 @@ Closes #
 - [ ] J'ai répondu à mes 3 questions dans `reponses/bloc-X.md`.
 - [ ] Je peux expliquer chaque ligne de ma partie.
 
+<!-- Tout est coché ? Cliquez sur « Ready for review » en bas de la PR,
+     puis demandez la relecture d'un coéquipier (« Reviewers », colonne de droite). -->
+
 ## Aide utilisée (à remplir honnêtement)
 - Niveau d'indice ouvert (0 à 3) :
-- [ ] Aucune IA n'a généré, complété ou corrigé de code de ce projet.
+- [ ] Aucune IA n'a écrit, complété ou corrigé de code de ce projet.
+- [ ] L'IA de CLion (AI Assistant, Junie, Full Line Code Completion) est désactivée chez moi.
 - Autres aides (coéquipier, enseignant, IA pour une notion générale du cours…) : <!-- décrire, ou « aucune » -->

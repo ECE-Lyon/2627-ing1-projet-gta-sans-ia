@@ -1,5 +1,5 @@
 /*
- * test_mission.c — ÉTAPE 3 (bloc E) : les missions.
+ * test_mission.c — bloc E : les missions.
  *
  * Bloc vérifié : E   (voir PROGRESSION.md)
  */
@@ -60,6 +60,26 @@ void testMissionVoitureCoherente(void) {
     preparerMission(&partie, MISSION_VOITURE);
     VERIFIER_EGAL_INT(typeDeCase(&partie.carte, m->ligneArrivee, m->colonneArrivee), CASE_RECELEUR);
     VERIFIER(m->modeleDemande >= MODELE_BERLINE && m->modeleDemande <= MODELE_CAMIONNETTE, "jamais une voiture de police");
+}
+
+void testLesDeuxTypesSortentAuHasard(void) {
+    Partie partie;
+    int i, nbMallettes = 0, horsDistance = 0;
+    float d;
+
+    srand(42);
+    initialiserPartie(&partie);
+    for (i = 0; i < 40; i++) {
+        genererMission(&partie.mission, &partie.carte, partie.joueur.x, partie.joueur.y);
+        if (partie.mission.type == MISSION_MALLETTE) {
+            nbMallettes++;
+            d = distance(centreDeCase(partie.mission.colonneDepart), centreDeCase(partie.mission.ligneDepart),
+                         partie.joueur.x, partie.joueur.y);
+            horsDistance += d < 12 * TAILLE_CASE || d > 40 * TAILLE_CASE;   /* la ville est grande : pas trop loin */
+        }
+    }
+    VERIFIER(nbMallettes > 5 && nbMallettes < 35, "les deux types de missions doivent sortir");
+    VERIFIER_EGAL_INT(horsDistance, 0);
 }
 
 /* Partie 2 : la machine à états */
@@ -145,7 +165,7 @@ void testRecompenseVoitureSelonDegats(void) {
     VERIFIER_EGAL_INT(recompenseVoiture(400, DEGATS_MAX), 0);
 }
 
-/* Partie 4 */
+/* Partie 3 (suite) */
 void testSecondesRestantesArrondiesAuDessus(void) {
     Mission m;
 
@@ -157,17 +177,54 @@ void testSecondesRestantesArrondiesAuDessus(void) {
     VERIFIER_EGAL_INT(secondesRestantes(&m), 0);
 }
 
-void testConsigneEtObjectif(void) {
+/* Partie 4 : les textes */
+void testConsigneMallette(void) {
     Partie partie;
     char texte[NB_MAX_CARACTERES_MESSAGE];
-    float x, y;
 
     preparerMission(&partie, MISSION_MALLETTE);
     texteConsigne(&partie, texte, NB_MAX_CARACTERES_MESSAGE);
     VERIFIER(strstr(texte, "mallette") != NULL, "la consigne parle de la mallette");
+}
+
+void testConsigneVoitureNommeLeModele(void) {
+    Partie partie;
+    char texte[NB_MAX_CARACTERES_MESSAGE];
+
+    preparerMission(&partie, MISSION_VOITURE);
+    partie.mission.modeleDemande = MODELE_CAMIONNETTE;
+    texteConsigne(&partie, texte, NB_MAX_CARACTERES_MESSAGE);
+    VERIFIER(strstr(texte, nomModele(MODELE_CAMIONNETTE)) != NULL, "la consigne nomme le modèle demandé");
+}
+
+/* Partie 5 : la cabine et l'objectif */
+void testObjectifMallette(void) {
+    Partie partie;
+    float x, y;
+
+    preparerMission(&partie, MISSION_MALLETTE);
     VERIFIER_EGAL_INT(objectifMission(&partie, &x, &y), 1);
     VERIFIER_EGAL_INT(pixelVersCase(x), partie.mission.colonneDepart);
     VERIFIER_EGAL_INT(pixelVersCase(y), partie.mission.ligneDepart);
+}
+
+void testCabineProcheDuHeros(void) {
+    Partie partie;
+    int i, ancienneL, ancienneC, loin = 0, pareil = 0;
+
+    srand(42);
+    initialiserPartie(&partie);
+    for (i = 0; i < 20; i++) {
+        ancienneL = partie.mission.ligneCabine;
+        ancienneC = partie.mission.colonneCabine;
+        choisirCabine(&partie.mission, &partie.carte, partie.joueur.x, partie.joueur.y);
+        VERIFIER_EGAL_INT(typeDeCase(&partie.carte, partie.mission.ligneCabine, partie.mission.colonneCabine), CASE_CABINE);
+        loin += distance(centreDeCase(partie.mission.colonneCabine), centreDeCase(partie.mission.ligneCabine),
+                         partie.joueur.x, partie.joueur.y) >= 45 * TAILLE_CASE;
+        pareil += partie.mission.ligneCabine == ancienneL && partie.mission.colonneCabine == ancienneC;
+    }
+    VERIFIER_EGAL_INT(loin, 0);     /* toujours une cabine proche du héros */
+    VERIFIER_EGAL_INT(pareil, 0);   /* jamais deux fois de suite la même */
 }
 
 void testConsigneSelonLEtat(void) {
@@ -209,6 +266,7 @@ int main(void) {
     LANCER_TEST(testUneCabineSonneAuDepart);
     LANCER_TEST(testMissionMalletteCoherente);
     LANCER_TEST(testMissionVoitureCoherente);
+    LANCER_TEST(testLesDeuxTypesSortentAuHasard);
     LANCER_TEST(testDecrocherLaCabine);
     LANCER_TEST(testMalletteDuDebutALaFin);
     LANCER_TEST(testVoitureLivreeChezLeReceleur);
@@ -216,7 +274,10 @@ int main(void) {
     LANCER_TEST(testPenaliteDesChocs);
     LANCER_TEST(testRecompenseVoitureSelonDegats);
     LANCER_TEST(testSecondesRestantesArrondiesAuDessus);
-    LANCER_TEST(testConsigneEtObjectif);
+    LANCER_TEST(testConsigneMallette);
+    LANCER_TEST(testConsigneVoitureNommeLeModele);
+    LANCER_TEST(testObjectifMallette);
+    LANCER_TEST(testCabineProcheDuHeros);
     LANCER_TEST(testConsigneSelonLEtat);
     LANCER_TEST(testObjectifVoitureLaPlusProche);
     return BILAN_TESTS();

@@ -1,5 +1,5 @@
 /*
- * vehicule.h — ÉTAPE 2 (bloc C) : les véhicules.
+ * vehicule.h — bloc C : les véhicules.
  * Tous les véhicules du jeu (garés, trafic, celui du héros, police) sont dans le même tableau
  * partie.vehicules ; leur champ « role » dit qui les conduit.
  */
@@ -17,9 +17,9 @@
 
 /* ---------- Qui conduit ? ---------- */
 #define ROLE_GAREE   0      /* personne : le véhicule est garé (ou abandonné) */
-#define ROLE_TRAFIC  1      /* un habitant (étape 2) */
+#define ROLE_TRAFIC  1      /* un habitant (bloc D) */
 #define ROLE_JOUEUR  2      /* le héros */
-#define ROLE_POLICE  3      /* la police (étape 3) */
+#define ROLE_POLICE  3      /* la police (bloc F) */
 
 /* Partie 4 : les caractéristiques d'un modèle */
 typedef struct {
@@ -40,13 +40,13 @@ typedef struct {
     int degats;             /* de 0 à DEGATS_MAX */
     int couleur;            /* de 0 à NB_COULEURS_VEHICULE - 1 */
 
-    /* Étape 2, bloc D : trafic */
+    /* Bloc D : trafic */
     int direction;          /* VOIE_EST, VOIE_SUD... (voir trafic.h) */
     int aTourne;            /* 1 si la voiture a déjà tourné dans le carrefour qu'elle traverse */
     int ligneCible, colonneCible;   /* case vers laquelle la voiture roule */
     int attente;            /* images d'arrêt forcé (éclaboussée de peinture...) */
 
-    /* Étape 3, bloc F : police */
+    /* Bloc F : police */
     int etourdi;            /* images restantes pendant lesquelles le conducteur ne voit plus rien */
     int compteurBloque;     /* images passées à accélérer sans avancer */
     int compteurManoeuvre;  /* images restantes de marche arrière pour se dégager */
@@ -83,7 +83,7 @@ int positionLibreVehicule(const Carte *pCarte, const Vehicule *pVehicule, float 
  * La carrosserie est vue comme un segment (de l'arrière à l'avant) épaissi de la demi-largeur. */
 float distanceAuVehicule(const Vehicule *pVehicule, float x, float y);
 
-/* Sépare deux véhicules qui se chevauchent. Chaque véhicule est représenté par deux cercles
+/* Partie 5 : sépare deux véhicules qui se chevauchent. Chaque véhicule est représenté par deux cercles
  * (avant et arrière). Renvoie 1 s'il y a eu un choc (au moins l'un roulait vite). */
 int resoudreCollisionVehicules(Vehicule *pA, Vehicule *pB, const Carte *pCarte);
 

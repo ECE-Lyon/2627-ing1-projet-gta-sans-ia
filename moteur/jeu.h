@@ -20,10 +20,10 @@ typedef struct {
     ALLEGRO_TIMER *timer;           /* le minuteur : un événement toutes les 1/IMAGES_PAR_SECONDE s */
     ALLEGRO_FONT *policeTitre;      /* très grande police (72 px) */
     ALLEGRO_FONT *policeMoyenne;    /* grande police (40 px) */
-    ALLEGRO_FONT *policeTexte;      /* police du HUD (26 px) */
+    ALLEGRO_FONT *policeTexte;      /* police de l'affichage à l'écran (HUD), 26 px */
     ALLEGRO_FONT *policePetite;     /* petite police (14 px) */
-    ALLEGRO_BITMAP *miniCarte;      /* image de la carte en petit, dessinée une seule fois */
-    Sprites sprites;                /* toutes les images du jeu */
+    Sprites sprites;                /* toutes les images du jeu (assets/images/) */
+    ALLEGRO_BITMAP *miniCarte;      /* le plan de Lyon, un pixel par case (moteur/affichage.c) */
     Partie *partie;                 /* la partie en cours, ou NULL s'il n'y en a pas */
     Entrees entrees;                /* l'état du clavier pendant la partie */
     TableauScores scores;           /* meilleurs scores de la session */

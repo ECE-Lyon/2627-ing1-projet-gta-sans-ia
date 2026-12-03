@@ -42,7 +42,7 @@ static void changerEtatTouche(Entrees *pEntrees, int keycode, int enfoncee) {
 static bool terminerPartie(Jeu *pJeu) {
     ALLEGRO_EVENT event;
     int score = pJeu->partie->argent;
-    int rang = insererScore(&pJeu->scores, score);   /* étape 3 : le tableau des meilleurs scores */
+    int rang = insererScore(&pJeu->scores, score);   /* bloc F : le tableau des meilleurs scores */
 
     free(pJeu->partie);    /* la partie est finie : on ne pourra pas la reprendre */
     pJeu->partie = NULL;

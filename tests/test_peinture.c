@@ -1,5 +1,5 @@
 /*
- * test_peinture.c — ÉTAPE 4 (bloc G) : le pistolet à peinture et le garage de peinture.
+ * test_peinture.c — bloc G : le pistolet à peinture et le garage de peinture.
  *
  * Bloc vérifié : G   (voir PROGRESSION.md)
  */
@@ -217,32 +217,76 @@ void testLAutomobilisteSArrete(void) {
     VERIFIER_EGAL_INT(partie.recherche.etoiles, 0);
 }
 
-void testGarageDePeinture(void) {
+void testLaPoliceAveugleeUneDeuxiemeFois(void) {
     Partie partie;
     Vehicule *pV;
+
+    partieCalme(&partie);
+    pV = &partie.vehicules[1];
+    initialiserVehicule(pV, MODELE_POLICE, ROLE_POLICE, 500, 500, 0);
+    peindreVehicule(&partie, 1);
+    pV->etourdi = 0;                                  /* elle a fini d'essuyer son pare-brise */
+    peindreVehicule(&partie, 1);
+    VERIFIER_EGAL_INT(partie.recherche.etoiles, 2);
+    VERIFIER_EGAL_INT(pV->etourdi, DUREE_ETOURDI);
+}
+
+/* Partie 5 : le garage de peinture */
+
+/* Place le héros dans une berline de couleur 2, sur une case de garage, avec argent $ et 3 étoiles. */
+Vehicule * herosAuGarage(Partie *pPartie, int argent) {
+    Vehicule *pV = &pPartie->vehicules[NB_MAX_VEHICULES - 1];
     int ligne, colonne;
 
     srand(42);
-    initialiserPartie(&partie);
-    trouverCaseAuHasard(&partie.carte, CASE_GARAGE, &ligne, &colonne);
-    pV = &partie.vehicules[NB_MAX_VEHICULES - 1];
+    initialiserPartie(pPartie);
+    trouverCaseAuHasard(&pPartie->carte, CASE_GARAGE, &ligne, &colonne);
     initialiserVehicule(pV, MODELE_BERLINE, ROLE_JOUEUR, centreDeCase(colonne), centreDeCase(ligne), 0);
-    partie.joueur.indiceVehicule = NB_MAX_VEHICULES - 1;
-
-    partie.argent = 100;                    /* pas assez d'argent */
-    ajouterEtoiles(&partie.recherche, 3);
-    verifierGaragePeinture(&partie);
-    VERIFIER_EGAL_INT(partie.recherche.etoiles, 3);
-
-    partie.argent = 500;
     pV->couleur = 2;
+    pPartie->joueur.indiceVehicule = NB_MAX_VEHICULES - 1;
+    pPartie->argent = argent;
+    ajouterEtoiles(&pPartie->recherche, 3);
+    return pV;
+}
+
+void testGarageRepeintLaVoiture(void) {
+    Partie partie;
+    Vehicule *pV = herosAuGarage(&partie, 500);
+
     verifierGaragePeinture(&partie);
     VERIFIER_EGAL_INT(partie.recherche.etoiles, 0);
     VERIFIER_EGAL_INT(partie.argent, 500 - PRIX_PEINTURE);
     VERIFIER(pV->couleur != 2, "la voiture doit changer de couleur");
+    VERIFIER(pV->couleur >= 0 && pV->couleur < NB_COULEURS_VEHICULE, "une couleur qui existe");
+}
 
+void testGarageSansAssezDArgent(void) {
+    Partie partie;
+    Vehicule *pV = herosAuGarage(&partie, PRIX_PEINTURE - 1);
+
+    verifierGaragePeinture(&partie);
+    VERIFIER_EGAL_INT(partie.recherche.etoiles, 3);
+    VERIFIER_EGAL_INT(partie.argent, PRIX_PEINTURE - 1);
+    VERIFIER_EGAL_INT(pV->couleur, 2);
+}
+
+void testGarageNeFaitPasPayerDeuxFois(void) {
+    Partie partie;
+
+    herosAuGarage(&partie, 500);
+    verifierGaragePeinture(&partie);
     verifierGaragePeinture(&partie);        /* plus d'étoiles : on ne paie pas deux fois */
     VERIFIER_EGAL_INT(partie.argent, 500 - PRIX_PEINTURE);
+}
+
+void testPasDeGarageAPied(void) {
+    Partie partie;
+
+    herosAuGarage(&partie, 500);
+    partie.joueur.indiceVehicule = -1;     /* le héros est descendu de sa voiture */
+    verifierGaragePeinture(&partie);
+    VERIFIER_EGAL_INT(partie.recherche.etoiles, 3);
+    VERIFIER_EGAL_INT(partie.argent, 500);
 }
 
 int main(void) {
@@ -259,6 +303,10 @@ int main(void) {
     LANCER_TEST(testPasDeCibleRienNeSePasse);
     LANCER_TEST(testLaPoliceEstAveuglee);
     LANCER_TEST(testLAutomobilisteSArrete);
-    LANCER_TEST(testGarageDePeinture);
+    LANCER_TEST(testLaPoliceAveugleeUneDeuxiemeFois);
+    LANCER_TEST(testGarageRepeintLaVoiture);
+    LANCER_TEST(testGarageSansAssezDArgent);
+    LANCER_TEST(testGarageNeFaitPasPayerDeuxFois);
+    LANCER_TEST(testPasDeGarageAPied);
     return BILAN_TESTS();
 }

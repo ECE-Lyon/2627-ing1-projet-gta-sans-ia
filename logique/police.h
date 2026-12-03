@@ -1,5 +1,5 @@
 /*
- * police.h — ÉTAPE 3 (bloc F) : le niveau de recherche.
+ * police.h — bloc F : le niveau de recherche.
  * Les fonctions qui gèrent la police (elles ont besoin de toute la partie) sont dans partie.h.
  */
 #ifndef POLICE_H

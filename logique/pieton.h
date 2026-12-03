@@ -1,5 +1,5 @@
 /*
- * pieton.h — ÉTAPE 2 (bloc D) (partie 4) : les passants.
+ * pieton.h — bloc D, partie 4 : les passants.
  * Les fonctions qui les font vivre (elles ont besoin de toute la partie) sont dans partie.h.
  */
 #ifndef PIETON_H

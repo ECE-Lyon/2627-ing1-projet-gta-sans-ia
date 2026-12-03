@@ -1,5 +1,5 @@
 /*
- * vehicule.c — ÉTAPE 2 (bloc C) : les véhicules.
+ * vehicule.c — bloc C : les véhicules.
  */
 #include <math.h>
 #include "vehicule.h"
@@ -7,27 +7,28 @@
 
 /* ===== Partie 4 : les modèles ===== */
 
+/* ===== TODO(etudiant) — Bloc C — Partie 4 : Les modèles et le décor ==========================================
+ * But       : caracteristiquesModele : les caractéristiques (ModeleVehicule, voir vehicule.h) de chaque modèle :
+ *               MODELE_SPORT       : vitesseMax 12.5, accélération 0.26, freinage 0.45, maniabilité 0.050, 80 x 38 pixels ;
+ *               MODELE_CAMIONNETTE : 7.0, 0.11, 0.28, 0.034, 100 x 46 ; MODELE_POLICE : 11.0, 0.22, 0.40, 0.046, 86 x 40 ;
+ *               MODELE_BERLINE (et tout autre numéro) : 9.0, 0.15, 0.36, 0.042, 84 x 40.
+ *             positionLibreVehicule : 1 si le véhicule, placé en (x, y) avec cet angle, ne touche que des cases
+ *             praticables. Une voiture est longue : on la couvre par DEUX carrés de demi-côté (largeur / 2 - 1), l'un vers
+ *             l'avant, l'autre vers l'arrière, décalés du centre de (longueur / 2 - demi-côté) le long de l'axe du véhicule.
+ * Reçoit    : caracteristiquesModele : un numéro de modèle (MODELE_...). positionLibreVehicule : la carte et le véhicule
+ *             (non modifiés : on lit son modèle), une position et un angle (pixels, radians).
+ * Renvoie   : caracteristiquesModele : une structure ModeleVehicule remplie. positionLibreVehicule : 1 ou 0.
+ * Exemples  : caracteristiquesModele(MODELE_SPORT).vitesseMax -> 12.5 ; caracteristiquesModele(42).longueur -> 84
+ *             berline (84 x 40) sur un trottoir, alignée le long -> 1 ; même endroit, nez vers l'immeuble -> 0
+ * Pistes    : Une fonction peut-elle renvoyer une structure entière ? Comment remplir ses champs un par un ?
+ *             zoneLibre (bloc B) teste un carré. Comment trouver le point situé à d pixels devant le centre, selon l'angle ?
+ * Tests     : tests/test_vehicule.c -> testModelesDifferents, testLeNezDansLeMur, testCollisionAvecUnBatiment
+ * Indices   : docs/indices/bloc-C.md (partie 4), à ouvrir niveau par niveau
+ * ============================================================================================================== */
 ModeleVehicule caracteristiquesModele(int modele) {
-    ModeleVehicule m;
-
-    switch (modele) {
-        case MODELE_SPORT:
-            m.vitesseMax = 12.5f; m.acceleration = 0.26f; m.freinage = 0.45f;
-            m.maniabilite = 0.050f; m.longueur = 80; m.largeur = 38;
-            break;
-        case MODELE_CAMIONNETTE:
-            m.vitesseMax = 7.0f;  m.acceleration = 0.11f; m.freinage = 0.28f;
-            m.maniabilite = 0.034f; m.longueur = 100; m.largeur = 46;
-            break;
-        case MODELE_POLICE:
-            m.vitesseMax = 11.0f; m.acceleration = 0.22f; m.freinage = 0.40f;
-            m.maniabilite = 0.046f; m.longueur = 86; m.largeur = 40;
-            break;
-        default:   /* MODELE_BERLINE */
-            m.vitesseMax = 9.0f;  m.acceleration = 0.15f; m.freinage = 0.36f;
-            m.maniabilite = 0.042f; m.longueur = 84; m.largeur = 40;
-            break;
-    }
+    /* Les lignes (void) évitent l'avertissement « paramètre inutilisé » : effacez-les quand vous codez. */
+    (void) modele;
+    ModeleVehicule m = { 9.0f, 0.15f, 0.36f, 0.042f, 84, 40 };   /* provisoire : une berline pour tous */
     return m;
 }
 
@@ -91,23 +92,7 @@ int trouverVehiculeLePlusProche(const Vehicule vehicules[], int nbVehicules, flo
 
 /* ===== Partie 4 : collisions d'un véhicule avec le décor ===== */
 
-/* ===== TODO(etudiant) — Bloc C — Partie 4 : La carrosserie dans le décor =====================================
- * But       : positionLibreVehicule : 1 si le véhicule, placé en (x, y) avec cet angle, ne touche que des cases
- *             praticables. Une voiture est longue : on la couvre par DEUX carrés de côté (largeur - 2), l'un vers l'avant,
- *             l'autre vers l'arrière, décalés du centre de (longueur / 2 - demi-côté) le long de l'axe du véhicule.
- *             distanceAuVehicule : la distance entre le point (x, y) et la carrosserie (0 si le point est dessus).
- *             La carrosserie est vue comme un segment (entre les centres des cercles avant et arrière, voir centreCercle)
- *             épaissi de largeur / 2 de chaque côté.
- * Reçoit    : La carte, le véhicule (non modifié : on lit son modèle), une position et un angle (pixels, radians).
- * Renvoie   : positionLibreVehicule : 1 ou 0. distanceAuVehicule : un float >= 0.
- * Exemples  : berline (84 x 40) sur un trottoir, alignée le long -> 1 ; même endroit, nez vers l'immeuble -> 0
- *             point au centre de la voiture -> 0 ; point à 50 pixels devant le centre d'une voiture tournée vers
- *               l'est (le centre du cercle avant est à 22 px) : 50 - 22 - 20 = 8
- * Pistes    : zoneLibre (bloc B) teste un carré. Comment trouver un point situé à d pixels devant le centre, selon l'angle ?
- *             Pour le segment : où est le point du segment le plus proche de (x, y) ? (projection, puis bornerReel)
- * Tests     : tests/test_vehicule.c -> testLeNezDansLeMur, testCollisionAvecUnBatiment, testDistanceALaCarrosserie
- * Indices   : docs/indices/bloc-C.md (partie 4), à ouvrir niveau par niveau
- * ============================================================================================================== */
+/* TODO(etudiant) — Bloc C — Partie 4 (même spécification que caracteristiquesModele) */
 int positionLibreVehicule(const Carte *pCarte, const Vehicule *pVehicule, float x, float y, float angle) {
     /* Les lignes (void) évitent l'avertissement « paramètre inutilisé » : effacez-les quand vous codez. */
     (void) pCarte;
@@ -127,13 +112,20 @@ void centreCercle(const Vehicule *pVehicule, int sens, float *pX, float *pY) {
     *pY = pVehicule->y + sinf(pVehicule->angle) * decalage * (float) sens;
 }
 
-/* TODO(etudiant) — Bloc C — Partie 4 (même spécification que positionLibreVehicule) */
 float distanceAuVehicule(const Vehicule *pVehicule, float x, float y) {
-    /* Les lignes (void) évitent l'avertissement « paramètre inutilisé » : effacez-les quand vous codez. */
-    (void) pVehicule;
-    (void) x;
-    (void) y;
-    return 1000.0f;
+    ModeleVehicule m = caracteristiquesModele(pVehicule->modele);
+    float avantX, avantY, arriereX, arriereY, segX, segY, longueur2, t, d;
+
+    centreCercle(pVehicule, 1, &avantX, &avantY);
+    centreCercle(pVehicule, -1, &arriereX, &arriereY);
+    /* Projection du point sur le segment arrière -> avant (t entre 0 et 1). */
+    segX = avantX - arriereX;
+    segY = avantY - arriereY;
+    longueur2 = segX * segX + segY * segY;
+    t = longueur2 > 0 ? ((x - arriereX) * segX + (y - arriereY) * segY) / longueur2 : 0;
+    t = bornerReel(t, 0, 1);
+    d = distance(x, y, arriereX + t * segX, arriereY + t * segY) - m.largeur / 2.0f;
+    return d > 0 ? d : 0;
 }
 
 /* ===== Partie 2 : la vitesse ===== */
@@ -153,7 +145,7 @@ float distanceAuVehicule(const Vehicule *pVehicule, float x, float y) {
  *             vitesse 9, vitesseMax 9, accelerer -> reste à 9
  * Pistes    : Les caractéristiques du modèle : ModeleVehicule m = caracteristiquesModele(pVehicule->modele);
  *             Pourquoi borner à la fin plutôt qu'à chaque cas ? Quelle fonction de la boîte à outils borne un float ?
- * Tests     : tests/test_vehicule.c -> testAccelerationLimitee, testFreinagePuisMarcheArriere, testFrottement
+ * Tests     : tests/test_vehicule.c -> testAccelerationLimitee, testFreinagePuisMarcheArriere, testFrottement, testPanne
  * Indices   : docs/indices/bloc-C.md (partie 2), à ouvrir niveau par niveau
  * ============================================================================================================== */
 void changerVitesseVehicule(Vehicule *pVehicule, int accelerer, int freiner, float vitesseMax) {
@@ -221,50 +213,31 @@ int piloterVehicule(Vehicule *pVehicule, int accelerer, int freiner, int tourner
     return choc > 3.0f;
 }
 
-/* ===== Collisions entre véhicules ===== */
+/* ===== Partie 5 : collisions entre véhicules ===== */
 
+/* ===== TODO(etudiant) — Bloc C — Partie 5 : Les chocs entre véhicules ========================================
+ * But       : Séparer deux véhicules qui se chevauchent et dire s'il y a eu un vrai choc. Chaque véhicule est vu comme
+ *             deux cercles de rayon (largeur / 2 + 2), centrés à l'avant et à l'arrière (centreCercle, sens 1 et -1).
+ *             1. Parmi les 4 paires (avant ou arrière de A, avant ou arrière de B), garder la plus proche et le vecteur
+ *                unitaire (ux, uy) de A vers B. 2. Si cette distance est >= à la somme des rayons : rien, renvoyer 0.
+ *             3. Sinon, écarter A de -recul et B de +recul le long de (ux, uy), recul = moitié du chevauchement, chacun
+ *                seulement si sa nouvelle position est libre (positionLibreVehicule). 4. Chacun perd la moitié de sa vitesse.
+ *             5. Si |vitesse A| + |vitesse B| (avant le choc) > 4 : chacun prend (impact / 2) de dégâts (bornés entre 0
+ *                et DEGATS_MAX), et on renvoie 1. Sinon 0.
+ * Reçoit    : pA, pB : les deux véhicules (modifiés : x, y, vitesse, dégâts). pCarte : la carte (non modifiée).
+ * Renvoie   : 1 s'il y a eu un vrai choc (assez rapide pour abîmer), 0 sinon.
+ * Exemples  : deux berlines l'une derrière l'autre, à 60 pixels, la première à la vitesse 8 -> écartées, abîmées, 1
+ *             deux camionnettes côte à côte sur deux voies voisines (64 pixels) -> les cercles ne se touchent pas, 0
+ *             on se frôle à la vitesse 1 -> écartées, vitesse 0.5, pas de dégâts, 0
+ * Pistes    : Comment parcourir les 4 paires avec deux boucles (sens = -1 puis 1) ?
+ *             Un vecteur unitaire, c'est l'écart (dx, dy) divisé par sa longueur : que faire si la longueur vaut 0 ?
+ * Tests     : tests/test_vehicule.c -> testCollisionEntreDeuxVehicules, testPasDeChocEntreDeuxVoies, testPetitChocSansDegats
+ * Indices   : docs/indices/bloc-C.md (partie 5), à ouvrir niveau par niveau
+ * ============================================================================================================== */
 int resoudreCollisionVehicules(Vehicule *pA, Vehicule *pB, const Carte *pCarte) {
-    float rayonA = caracteristiquesModele(pA->modele).largeur / 2.0f + 2;
-    float rayonB = caracteristiquesModele(pB->modele).largeur / 2.0f + 2;
-    float ax, ay, bx, by, d, meilleureD = 1e9f, ux = 1, uy = 0, recul, impact;
-    int sensA, sensB;
-
-    /* On cherche, parmi les 4 paires de cercles (avant/arrière de A, avant/arrière de B), la plus proche. */
-    for (sensA = -1; sensA <= 1; sensA += 2) {
-        for (sensB = -1; sensB <= 1; sensB += 2) {
-            centreCercle(pA, sensA, &ax, &ay);
-            centreCercle(pB, sensB, &bx, &by);
-            d = distance(ax, ay, bx, by);
-            if (d < meilleureD) {
-                meilleureD = d;
-                if (d > 0.01f) {
-                    ux = (bx - ax) / d;   /* vecteur unitaire de A vers B */
-                    uy = (by - ay) / d;
-                }
-            }
-        }
-    }
-    if (meilleureD >= rayonA + rayonB) {
-        return 0;
-    }
-    recul = (rayonA + rayonB - meilleureD) / 2.0f;
-    /* On écarte chacun de la moitié du chevauchement, seulement s'il ne rentre pas dans un mur. */
-    if (positionLibreVehicule(pCarte, pA, pA->x - ux * recul, pA->y - uy * recul, pA->angle)) {
-        pA->x -= ux * recul;
-        pA->y -= uy * recul;
-    }
-    if (positionLibreVehicule(pCarte, pB, pB->x + ux * recul, pB->y + uy * recul, pB->angle)) {
-        pB->x += ux * recul;
-        pB->y += uy * recul;
-    }
-
-    impact = fabsf(pA->vitesse) + fabsf(pB->vitesse);
-    pA->vitesse *= 0.5f;
-    pB->vitesse *= 0.5f;
-    if (impact > 4.0f) {
-        pA->degats = borner(pA->degats + (int) (impact / 2), 0, DEGATS_MAX);
-        pB->degats = borner(pB->degats + (int) (impact / 2), 0, DEGATS_MAX);
-        return 1;
-    }
+    /* Les lignes (void) évitent l'avertissement « paramètre inutilisé » : effacez-les quand vous codez. */
+    (void) pA;
+    (void) pB;
+    (void) pCarte;
     return 0;
 }

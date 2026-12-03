@@ -1,6 +1,6 @@
 # Compile la logique du jeu et lance les tests automatiques à chaque push et à chaque PR.
 # Le nom du job ("tests") est celui à exiger dans la protection de la branche main.
-# Ne pas modifier ce fichier (voir README § 4).
+# Ne pas modifier ce fichier (voir README § 1).
 
 name: Tests
 

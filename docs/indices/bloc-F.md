@@ -1,10 +1,10 @@
-# Indices — bloc F : Recherché ! (étape 3)
+# Indices — bloc F : Recherché ! (semaine 3)
 
 > **Règle du jeu :** cherchez d'abord seul, puis avec un coéquipier. Ouvrez les indices **un par un**, et notez dans votre fichier de réponses le niveau d'indice que vous avez utilisé (ce n'est pas pénalisé : c'est votre explication à l'oral qui compte).
 
 ## Partie 1 — Les étoiles
 
-Fonctions : `ajouterEtoiles`, `faireBaisserEtoiles`, `herosVuParLaPolice` — fichier `logique/police.c` — tests : `testEtoilesBornees, testLesEtoilesBaissentQuandOnNEstPasVu, testEtreVuRemetLeCompteurAZero`
+Fonctions : `ajouterEtoiles`, `faireBaisserEtoiles`, `herosVuParLaPolice` — fichier `logique/police.c` — tests : `testEtoilesBornees, testLesEtoilesBaissentQuandOnNEstPasVu, testEtreVuRemetLeCompteurAZero, testHerosVuParLaPolice`
 
 <details><summary>Indice 1 — une question pour démarrer</summary>
 
@@ -27,7 +27,7 @@ Pour `herosVuParLaPolice`, les 4 conditions sur le véhicule i : actif, rôle RO
 
 ## Partie 2 — La police arrive
 
-Fonctions : `apparitionPolice` — fichier `logique/police.c` — tests : `testLaPoliceApparaitLoin, testPasDePoliceSansPlace, testLaPoliceSeRapproche`
+Fonctions : `apparitionPolice` — fichier `logique/police.c` — tests : `testLaPoliceApparaitLoin, testPasDePoliceSansPlace, testLaPoliceDansLeSensDeLaVoie`
 
 <details><summary>Indice 1 — une question pour démarrer</summary>
 
@@ -48,7 +48,30 @@ Conditions de refus, à tester dans l'ordre : pas une voie (VOIE_AUCUNE ou VOIE_
 </details>
 
 
-## Partie 3 — L'arrestation
+## Partie 3 — La poursuite
+
+Fonctions : `valeurDistance`, `descendreDistances` — fichier `logique/police.c` — tests : `testValeurDistance, testDescendreLesDistances, testDescendreSansPasserParLesMurs, testLaPoliceSeRapproche`
+
+<details><summary>Indice 1 — une question pour démarrer</summary>
+
+Imaginez une montagne dont l'altitude de chaque case est sa distance au héros (le héros est en bas, à 0). Pour le rejoindre, de quel côté faut-il marcher à chaque pas ? Que représente une case à -1 ?
+
+</details>
+
+<details><summary>Indice 2 — la démarche</summary>
+
+`valeurDistance` : si la case n'est pas sur la carte, -1 ; sinon lire le bon tableau. `descendreDistances` : répéter nbPas fois : partir de la case actuelle comme « meilleure », regarder les 4 voisines, garder celle dont la valeur est positive ou nulle ET plus petite que la meilleure, puis s'y déplacer.
+
+</details>
+
+<details><summary>Indice 3 — l'algorithme en français</summary>
+
+Voisines avec deux tableaux : deltaL = {0, 1, 0, -1} et deltaC = {1, 0, -1, 0} ; la voisine numéro d est (ligne + deltaL[d], colonne + deltaC[d]). Exemple analogue : un randonneur dans le brouillard qui, à chaque pas, regarde les 4 directions et descend vers la plus basse, sans jamais marcher dans un lac (les cases à -1).
+
+</details>
+
+
+## Partie 4 — L'arrestation
 
 Fonctions : `verifierArrestation`, `appliquerArrestation` — fichier `logique/police.c` — tests : `testArrestationAPied, testPasDArrestationSiLaPoliceEstAveuglee, testSanctionDeLArrestation, testFinDePartieSansChance`
 
@@ -71,7 +94,7 @@ Mission ratée : si l'état est ALLER_DEPART ou ALLER_ARRIVEE, état ← MISSION
 </details>
 
 
-## Partie 4 — Le tableau des records
+## Partie 5 — Le tableau des records
 
 Fonctions : `insererScore` — fichier `logique/scores.c` — tests : `testPremierScore, testRangementDecroissant, testTableauPleinScoreTropFaible, testTableauPleinLeDernierTombe, testScoreEgalPlaceApres`
 

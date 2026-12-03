@@ -1,5 +1,5 @@
 /*
- * outils.c — ÉTAPE 1 (bloc A) : la boîte à outils.
+ * outils.c — bloc A : la boîte à outils.
  */
 #include <stdlib.h>
 #include <math.h>
@@ -15,7 +15,7 @@
  * Exemples  : borner(15, 0, 10) -> 10 ; borner(-3, 0, 10) -> 0 ; borner(7, 0, 10) -> 7
  *             estDansIntervalle(10, 0, 10) -> 1 ; estDansIntervalle(11, 0, 10) -> 0
  * Pistes    : Combien de cas différents pour borner ? Que doit renvoyer estDansIntervalle quand valeur vaut max ?
- * Tests     : tests/test_outils.c -> testBornerValeurDansIntervalle, testBornerValeurTropGrande, testBornerValeurTropPetite, testEstDansIntervalleBornesIncluses
+ * Tests     : tests/test_outils.c -> testBornerValeurDansIntervalle, testBornerValeurTropGrande, testBornerValeurTropPetite, testBornerReel, testEstDansIntervalleBornesIncluses
  * Indices   : docs/indices/bloc-A.md (partie 1), à ouvrir niveau par niveau
  * ============================================================================================================== */
 int borner(int valeur, int min, int max) {
@@ -88,8 +88,8 @@ float centreDeCase(int numeroCase) {
  * Exemples  : distance(0, 0, 3, 4) -> 5
  *             {0, 0, 10, 10} et {5, 5, 10, 10} -> 1 ; {0, 0, 10, 10} et {10, 0, 5, 5} -> 0 (bord commun)
  * Pistes    : Quel théorème donne la longueur de l'hypoténuse ? Est-il plus simple de savoir quand deux rectangles
- *             se chevauchent, ou quand ils ne se chevauchent PAS ?
- * Tests     : tests/test_outils.c -> testDistance, testRectanglesSeChevauchent
+ *             se chevauchent, ou quand ils ne se chevauchent PAS ? Et si un petit rectangle est entièrement dans un grand ?
+ * Tests     : tests/test_outils.c -> testDistance, testRectanglesSeChevauchent, testRectangleDansUnAutre
  * Indices   : docs/indices/bloc-A.md (partie 3), à ouvrir niveau par niveau
  * ============================================================================================================== */
 float distance(float x1, float y1, float x2, float y2) {
@@ -136,23 +136,34 @@ int hasardPourcentage(int p) {
     return 0;
 }
 
-/* ===== Angles ===== */
+/* ===== Partie 5 ===== */
 
+/* ===== TODO(etudiant) — Bloc A — Partie 5 : Les angles =======================================================
+ * But       : angleVers : l'angle (en radians) de la direction qui va du point 1 vers le point 2. 0 = vers l'est (la droite
+ *             de la carte) ; comme l'axe y de l'écran descend, PI / 2 = vers le sud (le bas) et -PI / 2 = vers le nord.
+ *             differenceAngles : de combien faut-il tourner pour passer de l'angle depart à l'angle arrivee, par le
+ *             chemin le plus court : le résultat est toujours entre -PI et PI (positif : dans le sens des aiguilles d'une montre).
+ * Reçoit    : angleVers : deux points (x1, y1) et (x2, y2), en pixels. differenceAngles : deux angles en radians,
+ *             quelconques (ils peuvent valoir plusieurs tours). Rien n'est modifié.
+ * Renvoie   : un angle en radians, entre -PI et PI.
+ * Exemples  : angleVers(0, 0, 10, 0) -> 0 ; angleVers(0, 0, 0, 10) -> PI / 2 ; angleVers(0, 0, 0, -10) -> -PI / 2
+ *             differenceAngles(0, 1) -> 1 ; differenceAngles(0, 3 * PI / 2) -> -PI / 2 (un quart de tour dans l'autre sens)
+ *             differenceAngles(3, -3) -> 2 * PI - 6, environ 0.28 (on passe par PI, pas par 0)
+ * Pistes    : Quelle fonction de math.h donne l'angle d'un vecteur (dx, dy), en tenant compte du signe de dx ET de dy ?
+ *             Si l'écart arrivee - depart vaut 5 radians, quel écart plus court donne la même direction ?
+ * Tests     : tests/test_outils.c -> testAngleVersLesQuatreDirections, testDifferenceAnglesSimple, testDifferenceAnglesCheminLePlusCourt
+ * Indices   : docs/indices/bloc-A.md (partie 5), à ouvrir niveau par niveau
+ * ============================================================================================================== */
 float angleVers(float x1, float y1, float x2, float y2) {
-    /* atan2(dy, dx) donne l'angle du vecteur, entre -PI et PI.
-     * L'axe y de l'écran va vers le BAS : un angle positif tourne dans le sens des aiguilles d'une montre. */
-    return atan2f(y2 - y1, x2 - x1);
+    /* Les lignes (void) évitent l'avertissement « paramètre inutilisé » : effacez-les quand vous codez. */
+    (void) x1;
+    (void) y1;
+    (void) x2;
+    (void) y2;
+    return 0;
 }
 
+/* TODO(etudiant) — Bloc A — Partie 5 (même spécification que angleVers) */
 float differenceAngles(float depart, float arrivee) {
-    /* fmodf(a, b) : le reste de la division de a par b (comme %, mais pour des float). On enlève les tours
-     * complets, puis on ajoute ou retire un tour si besoin pour tomber entre -PI et PI. */
-    float difference = fmodf(arrivee - depart, 2.0f * (float) M_PI);
-
-    if (difference > M_PI) {
-        difference -= 2.0f * (float) M_PI;
-    } else if (difference < -M_PI) {
-        difference += 2.0f * (float) M_PI;
-    }
-    return difference;
+    return arrivee - depart;
 }

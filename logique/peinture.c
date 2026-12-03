@@ -1,11 +1,13 @@
 /*
- * peinture.c — ÉTAPE 4 (au choix) : le pistolet à peinture (touche F).
+ * peinture.c — bloc G : le pistolet à peinture (touche F).
  * Une boule de peinture aveugle une voiture de police, fait s'arrêter un automobiliste,
  * ou repeint un passant qui voit des étoiles. Personne n'est blessé : c'est un dessin animé.
  */
 #include <math.h>
 #include "partie.h"
 #include "outils.h"
+
+/* ===== Partie 1 : tirer ===== */
 
 /* ===== TODO(etudiant) — Bloc G — Partie 1 : Tirer ============================================================
  * But       : Lancer une boule de peinture dans la direction du regard du héros (joueur.angle), dans la première case
@@ -26,22 +28,20 @@ void tirerPeinture(Partie *pPartie) {
     (void) pPartie;
 }
 
+/* ===== Partie 4 : repeindre un véhicule ===== */
+
 /* ===== TODO(etudiant) — Bloc G — Partie 4 : Repeindre ========================================================
- * But       : peindreVehicule : effet d'une boule sur le véhicule j, selon son rôle :
+ * But       : Effet d'une boule de peinture sur le véhicule j, selon son rôle :
  *               police -> aveuglée (etourdi = DUREE_ETOURDI) ; +1 étoile, seulement si elle n'était pas déjà aveuglée ;
  *               trafic -> l'automobiliste s'arrête 1,5 seconde (attente) et la voiture change de couleur ;
  *               autre (garée...) -> elle change de couleur. Couleur suivante : (couleur + 1) modulo NB_COULEURS_VEHICULE.
- *             verifierGaragePeinture : si le héros est EN VOITURE sur une case CASE_GARAGE et qu'il a des étoiles : s'il a
- *             PRIX_PEINTURE $, il paie, ses étoiles tombent à 0 (compteur de baisse aussi), sa voiture change de couleur
- *             (au hasard, mais différente) et est réparée (degats = 0) ; sinon, un message rappelle le prix (seulement si
- *             aucun message n'est déjà affiché).
- * Reçoit    : pPartie (modifiée), l'indice j du véhicule.
+ * Reçoit    : pPartie (modifiée), l'indice j du véhicule touché.
  * Renvoie   : rien.
  * Exemples  : police non aveuglée, 0 étoile -> etourdi = DUREE_ETOURDI, 1 étoile ; repeinte aussitôt -> toujours 1 étoile
- *             voiture du trafic de couleur NB_COULEURS_VEHICULE - 1 -> couleur 0
- *             au garage avec 500 $ et 3 étoiles -> 500 - PRIX_PEINTURE $, 0 étoile
- * Pistes    : Un switch sur le rôle. Couleur différente au hasard : (couleur + hasardEntre(1, NB - 1)) % NB ?
- * Tests     : tests/test_peinture.c -> testLaPoliceEstAveuglee, testLAutomobilisteSArrete, testGarageDePeinture
+ *             police qui a fini d'essuyer son pare-brise (etourdi revenu à 0), repeinte -> 2 étoiles
+ *             voiture du trafic de couleur NB_COULEURS_VEHICULE - 1 -> couleur 0, attente 1,5 seconde
+ * Pistes    : Un switch sur le rôle. Dans quel ordre faut-il tester « déjà aveuglée » et mettre etourdi à DUREE_ETOURDI ?
+ * Tests     : tests/test_peinture.c -> testLaPoliceEstAveuglee, testLAutomobilisteSArrete, testLaPoliceAveugleeUneDeuxiemeFois
  * Indices   : docs/indices/bloc-G.md (partie 4), à ouvrir niveau par niveau
  * ============================================================================================================== */
 void peindreVehicule(Partie *pPartie, int j) {
@@ -49,6 +49,8 @@ void peindreVehicule(Partie *pPartie, int j) {
     (void) pPartie;
     (void) j;
 }
+
+/* ===== Partie 2 : la boule vole ===== */
 
 /* ===== TODO(etudiant) — Bloc G — Partie 2 : La boule vole ====================================================
  * But       : Faire avancer une boule active d'une image (selon vx, vy) ; sa durée diminue. Elle disparaît (actif = 0)
@@ -67,6 +69,8 @@ void deplacerProjectile(Projectile *pBoule, const Carte *pCarte) {
     (void) pBoule;
     (void) pCarte;
 }
+
+/* ===== Partie 3 : splash ! ===== */
 
 /* ===== TODO(etudiant) — Bloc G — Partie 3 : Splash ! =========================================================
  * But       : Si la boule touche un véhicule actif (sauf celui du héros) — distanceAuVehicule < 4 —, appeler
@@ -87,6 +91,8 @@ void toucherCible(Partie *pPartie, Projectile *pBoule) {
     (void) pPartie;
     (void) pBoule;
 }
+
+/* ===== Code fourni : toutes les boules, à chaque image ===== */
 
 void mettreAJourProjectiles(Partie *pPartie) {
     int i;

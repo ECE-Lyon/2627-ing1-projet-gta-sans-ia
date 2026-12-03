@@ -1,10 +1,10 @@
-# Indices — bloc E : Les missions (étape 3)
+# Indices — bloc E : Les missions (semaine 3)
 
 > **Règle du jeu :** cherchez d'abord seul, puis avec un coéquipier. Ouvrez les indices **un par un**, et notez dans votre fichier de réponses le niveau d'indice que vous avez utilisé (ce n'est pas pénalisé : c'est votre explication à l'oral qui compte).
 
 ## Partie 1 — Une mission au hasard
 
-Fonctions : `genererMission` — fichier `logique/mission.c` — tests : `testMissionMalletteCoherente, testMissionVoitureCoherente, testMalletteDuDebutALaFin`
+Fonctions : `genererMission` — fichier `logique/mission.c` — tests : `testMissionMalletteCoherente, testMissionVoitureCoherente, testLesDeuxTypesSortentAuHasard`
 
 <details><summary>Indice 1 — une question pour démarrer</summary>
 
@@ -20,7 +20,7 @@ Fonctions : `genererMission` — fichier `logique/mission.c` — tests : `testMi
 
 <details><summary>Indice 3 — l'algorithme en français</summary>
 
-Mallette : trottoirAuHasardLoinDe(carte, joueurX, joueurY, 12 × TAILLE_CASE, &ligneDepart, &colonneDepart) ; calculer les centres du départ (centreDeCase) ; trottoirAuHasardLoinDe(..., 20 × TAILLE_CASE, ...) pour l'arrivée. Récompense = 100 + (int) (distance départ-arrivée / TAILLE_CASE) × 10. Chrono = (int) (trajet / 5) + 15 × IMAGES_PAR_SECONDE. Voiture : modeleDemande ← hasardEntre(MODELE_BERLINE, MODELE_CAMIONNETTE).
+Mallette : trottoirAuHasardLoinDe(carte, joueurX, joueurY, 12 × TAILLE_CASE, 40 × TAILLE_CASE, &ligneDepart, &colonneDepart) ; calculer les centres du départ (centreDeCase) ; trottoirAuHasardLoinDe(..., 20 × TAILLE_CASE, 60 × TAILLE_CASE, ...) pour l'arrivée. Récompense = 100 + (int) (distance départ-arrivée / TAILLE_CASE) × 10. Chrono = (int) (trajet / 5) + 15 × IMAGES_PAR_SECONDE. Voiture : modeleDemande ← hasardEntre(MODELE_BERLINE, MODELE_CAMIONNETTE).
 
 </details>
 
@@ -71,9 +71,9 @@ Arrondi au-dessus de a / b (entiers positifs) : (a + b - 1) / b. Exemple analogu
 </details>
 
 
-## Partie 4 — Consigne et objectif
+## Partie 4 — Les textes de la consigne
 
-Fonctions : `texteConsigne`, `objectifMission` — fichier `logique/mission.c` — tests : `testConsigneEtObjectif, testConsigneSelonLEtat, testObjectifVoitureLaPlusProche`
+Fonctions : `texteConsigne` — fichier `logique/mission.c` — tests : `testConsigneMallette, testConsigneVoitureNommeLeModele, testConsigneSelonLEtat`
 
 <details><summary>Indice 1 — une question pour démarrer</summary>
 
@@ -83,13 +83,36 @@ Pourquoi `snprintf` reçoit-il la taille du tableau, alors que `printf` non ? Qu
 
 <details><summary>Indice 2 — la démarche</summary>
 
-`texteConsigne` : un `switch` sur l'état ; dans chaque cas, un `if` sur le type de mission, puis un `snprintf`. `objectifMission` : même `switch` ; pour la mission voiture, une recherche du minimum comme au bloc C (on garde la meilleure distance et on écrit la position à travers les pointeurs).
+Un `switch` sur l'état ; dans chaque cas, un `if` sur le type de mission, puis un `snprintf`. Les états « réussie » et « ratée » peuvent avoir leur propre `case`, et `default` sert de filet de sécurité.
 
 </details>
 
 <details><summary>Indice 3 — l'algorithme en français</summary>
 
-Recherche de la voiture : meilleure ← un très grand nombre (1e9f), trouvé ← 0 ; pour chaque véhicule actif du modèle demandé : d ← distance au héros ; si d < meilleure : meilleure ← d, *pX ← x du véhicule, *pY ← y, trouvé ← 1. Renvoyer trouvé. Pour les cases : *pX ← centreDeCase(colonne), *pY ← centreDeCase(ligne).
+Exemple analogue : afficher « Il reste 3 places dans le bus 12 » dans un tableau `message` de 40 caractères : snprintf(message, 40, "Il reste %d places dans le bus %d", places, numero). Pour un nom (une chaîne) : %s, avec la chaîne en paramètre, par exemple nomModele(pMission->modeleDemande).
+
+</details>
+
+
+## Partie 5 — La cabine et la flèche
+
+Fonctions : `choisirCabine`, `objectifMission` — fichier `logique/mission.c` — tests : `testUneCabineSonneAuDepart, testCabineProcheDuHeros, testObjectifMallette, testObjectifVoitureLaPlusProche`
+
+<details><summary>Indice 1 — une question pour démarrer</summary>
+
+Pour la cabine : pourquoi ne pas tirer n'importe quelle cabine de la ville ? Pourquoi limiter le nombre d'essais ? Pour l'objectif : quelle position la flèche doit-elle montrer à chaque étape de la mission ?
+
+</details>
+
+<details><summary>Indice 2 — la démarche</summary>
+
+Cabine : retenir l'ancienne cabine, puis une boucle d'au plus 60 essais qui tire une cabine et s'arrête (`break`) dès qu'elle convient ; enfin, ranger la cabine tirée dans la mission. Objectif : un `switch` sur l'état ; pour la mission voiture, une recherche du minimum (on garde la meilleure distance et on écrit la position à travers les pointeurs).
+
+</details>
+
+<details><summary>Indice 3 — l'algorithme en français</summary>
+
+Cabine convenable : trouverCaseAuHasard a renvoyé 1, ET (ligne, colonne) différente de l'ancienne, ET distance(centre de la case, héros) < 45 × TAILLE_CASE. Voiture : meilleure ← 1e9f, trouvé ← 0 ; pour chaque véhicule actif du modèle demandé : d ← distance au héros ; si d < meilleure : meilleure ← d, *pX ← x du véhicule, *pY ← y, trouvé ← 1. Renvoyer trouvé. Pour une case : *pX ← centreDeCase(colonne), *pY ← centreDeCase(ligne).
 
 </details>
 

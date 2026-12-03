@@ -1,5 +1,5 @@
 /*
- * test_scores.c — ÉTAPE 3 (bloc F) (partie 4) : le tableau des meilleurs scores.
+ * test_scores.c — bloc F, partie 5 : le tableau des meilleurs scores.
  *
  * Bloc vérifié : F   (voir PROGRESSION.md)
  */

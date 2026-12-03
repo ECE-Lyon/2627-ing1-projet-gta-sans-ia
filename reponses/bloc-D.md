@@ -1,13 +1,16 @@
-# Questions de compréhension — bloc D : Une ville vivante (étape 2)
+# Questions de compréhension — bloc D : Une ville vivante (semaine 2)
 
 > Chaque membre répond **seul**, **avec ses mots**, aux 3 questions de **sa** partie, puis commite ce fichier **depuis son propre compte**. Une réponse recopiée ou générée ne vous aidera pas à l'oral : on vous posera ces questions, et d'autres.
 
-| Partie | Membre (prénom et login) | Niveau d'indice utilisé (0 à 3) |
-|---|---|---|
-| 1 — Le trafic apparaît | | |
-| 2 — Voies et carrefours | | |
-| 3 — Feux et distances de sécurité | | |
-| 4 — Les passants | | |
+Le tableau garde la trace de qui a fait quoi : au bloc suivant, personne ne reprend le même type de partie, et ce n'est pas toujours la même personne qui fait deux parties.
+
+| Partie | Type | Membre (prénom et @login) | Deux parties dans ce bloc ? | Niveau d'indice utilisé (0 à 3) |
+|---|---|---|---|---|
+| 1 — Le trafic apparaît | hasard | | | |
+| 2 — Voies et carrefours | règles | | | |
+| 3 — Les feux tricolores | règles | | | |
+| 4 — Les passants | déplacements | | | |
+| 5 — Garder ses distances | collisions | | | |
 
 ## Partie 1 — Le trafic apparaît
 
@@ -43,19 +46,19 @@ Réponse :
 Réponse :
 
 
-## Partie 3 — Feux et distances de sécurité
+## Partie 3 — Les feux tricolores
 
 **1. Votre partie.** Avec vos feux, y a-t-il un moment où les deux axes sont verts en même temps ? Vérifiez seconde par seconde.
 
 Réponse :
 
 
-**2. Décoder le code fourni.** Dans `deplacerVehiculeTrafic` (`logique/trafic.c`), à quel endroit la couleur du feu et `obstacleDevant` sont-elles utilisées ? Que fait la voiture dans chaque cas ?
+**2. Décoder le code fourni.** Dans `deplacerVehiculeTrafic` (`logique/trafic.c`), que fait la voiture quand `doitSArreterAuFeu` renvoie 1 ? Et quand le feu repasse au vert ?
 
 Réponse :
 
 
-**3. Une notion.** Que calcule `dx * cos(angle) + dy * sin(angle)` ? Pourquoi ce nombre est-il négatif pour un objet situé derrière la voiture ?
+**3. Une notion.** Pourquoi une voiture déjà dans le carrefour ne doit-elle pas s'arrêter au feu rouge ? Qu'est-ce qu'un « interblocage » ?
 
 Réponse :
 
@@ -73,6 +76,23 @@ Réponse :
 
 
 **3. Une notion.** Pourquoi `deltaColonne(direction)` est-il converti en `float` avant d'être multiplié ? Qu'est-ce qu'une conversion implicite ?
+
+Réponse :
+
+
+## Partie 5 — Garder ses distances
+
+**1. Votre partie.** Pourquoi le héros n'est-il un obstacle que lorsqu'il est à pied ? Que se passerait-il, en voiture, si le trafic s'arrêtait devant lui ?
+
+Réponse :
+
+
+**2. Décoder le code fourni.** Dans `mettreAJourTrafic` (`logique/trafic.c`), que se passe-t-il quand `tropLoinDuHeros` renvoie 1 ? Pourquoi une nouvelle voiture apparaît-elle ensuite, et à quelle distance du héros ?
+
+Réponse :
+
+
+**3. Une notion.** Que calcule `dx * cos(angle) + dy * sin(angle)` (un produit scalaire) ? Pourquoi ce nombre est-il négatif pour un objet situé derrière la voiture ?
 
 Réponse :
 

@@ -1,10 +1,10 @@
-# Indices — bloc B : Le héros à pied (étape 1)
+# Indices — bloc B : Le héros à pied (semaine 1)
 
 > **Règle du jeu :** cherchez d'abord seul, puis avec un coéquipier. Ouvrez les indices **un par un**, et notez dans votre fichier de réponses le niveau d'indice que vous avez utilisé (ce n'est pas pénalisé : c'est votre explication à l'oral qui compte).
 
 ## Partie 1 — Avancer et reculer
 
-Fonctions : `deplacerJoueurAPied` — fichier `logique/joueur.c` — tests : `testAvancerDansLaDirectionDuRegard, testReculerDeuxFoisMoinsVite, testAvancerEnDiagonale, testGlisseLeLongDuMur`
+Fonctions : `deplacerJoueurAPied` — fichier `logique/joueur.c` — tests : `testAvancerDansLaDirectionDuRegard, testReculerDeuxFoisMoinsVite, testAvancerEnDiagonale, testNeTraversePasLesBatiments`
 
 <details><summary>Indice 1 — une question pour démarrer</summary>
 
@@ -14,47 +14,70 @@ Sur le cercle trigonométrique, le point d'angle a a pour coordonnées (cos a, s
 
 <details><summary>Indice 2 — la démarche</summary>
 
-1. Tourner (appel). 2. Choisir la vitesse : `VITESSE_PIETON` si haut, `-VITESSE_PIETON / 2` si bas, 0 sinon. 3. Calculer dx et dy avec `cosf` et `sinf`. 4. Si la position décalée de dx (seulement) est libre, appliquer dx. 5. Pareil pour dy. 6. Animer.
+1. Tourner (appel). 2. Choisir la vitesse avec un `if / else if`. 3. dx = cos(angle) × vitesse, dy = sin(angle) × vitesse (`cosf`, `sinf`). 4. Appeler la partie 3 et garder sa réponse dans une variable. 5. Animer avec cette variable.
 
 </details>
 
 <details><summary>Indice 3 — l'algorithme en français</summary>
 
-Détail des étapes 4 et 5 : si dx est non nul ET zoneLibre(carte, x + dx, y, demi-côté) vaut 1, alors x augmente de dx et on retient « a bougé ». Puis, avec le NOUVEAU x : si dy est non nul ET zoneLibre(carte, x, y + dy, demi-côté), alors y augmente de dy et « a bougé ». C'est ce qui permet de glisser le long d'un mur.
+Exemple analogue : un robot qui roule à 2 m/s en regardant à 30° parcourt, chaque seconde, 2 × cos(30°) mètres vers l'est et 2 × sin(30°) mètres vers le nord. Ici, l'angle est déjà en radians et l'axe y descend : il n'y a rien à convertir, ni de signe à changer.
 
 </details>
 
 
-## Partie 2 — Ne pas traverser les murs
+## Partie 2 — Les cases où l'on peut marcher
 
-Fonctions : `estPraticable`, `zoneLibre` — fichier `logique/carte.c` — tests : `testCasesPraticables, testZoneLibreAuBordDUnImmeuble, testNeTraversePasLesBatiments`
+Fonctions : `typeDeCaseAuPixel`, `estPraticable` — fichier `logique/carte.c` — tests : `testCasesPraticables, testPlacesRailsEtGarages, testTypeDeCaseAuPixel`
 
 <details><summary>Indice 1 — une question pour démarrer</summary>
 
-Un `switch` sur le type de case convient bien à `estPraticable`. Pour `zoneLibre` : dessinez un petit carré posé à cheval sur 4 cases. Quels points du carré faut-il vérifier ?
+Le pixel (x, y) : x est la position horizontale. Une colonne, est-ce une position horizontale ou verticale ? Pour `estPraticable`, faites la liste des types de cases de `carte.h` en deux colonnes : « on passe », « on ne passe pas ».
 
 </details>
 
 <details><summary>Indice 2 — la démarche</summary>
 
-`estPraticable` : plusieurs `case` qui se suivent sans `break` peuvent partager le même `return 1;`, et `default` renvoie 0. `zoneLibre` : calculer les 4 coins (x ± demiCote, y ± demiCote), demander le type de la case sous chacun (`typeDeCaseAuPixel`), et renvoyer 1 seulement si les 4 sont praticables.
+`typeDeCaseAuPixel` : convertir x en colonne et y en ligne (`pixelVersCase`, bloc A), puis demander le type à `typeDeCase`, qui renvoie déjà `CASE_INCONNUE` hors de la carte. `estPraticable` : un `switch` ; les types praticables se suivent et partagent `return 1;`, et `default` renvoie 0.
 
 </details>
 
 <details><summary>Indice 3 — l'algorithme en français</summary>
 
-`zoneLibre` en une seule expression : estPraticable(type au coin haut-gauche) ET estPraticable(type au coin haut-droit) ET estPraticable(type au coin bas-gauche) ET estPraticable(type au coin bas-droit). Le coin haut-gauche est en (x - demiCote, y - demiCote).
+Exemple analogue sur un autre problème : un `switch` sur un jour de la semaine (1 à 7) qui renvoie 1 pour les jours d'école : `case 1: case 2: case 4: case 5: return 1;` puis `default: return 0;`. Faites de même avec les types de cases praticables.
 
 </details>
 
 
-## Partie 3 — La caméra qui tourne
+## Partie 3 — Ne pas traverser les murs
+
+Fonctions : `zoneLibre`, `avancerSansTraverserLesMurs` — fichier `logique/carte.c, logique/joueur.c` — tests : `testZoneLibreAuBordDUnImmeuble, testBloqueContreUnMurDeFace, testGlisseLeLongDuMur`
+
+<details><summary>Indice 1 — une question pour démarrer</summary>
+
+Dessinez un petit carré posé à cheval sur 4 cases. Quels points du carré faut-il vérifier ? Puis dessinez le héros qui avance en biais vers un mur horizontal : que voudrait le joueur qu'il se passe ?
+
+</details>
+
+<details><summary>Indice 2 — la démarche</summary>
+
+`zoneLibre` : calculer les 4 coins (x ± demiCote, y ± demiCote), demander le type de la case sous chacun (`typeDeCaseAuPixel`), et renvoyer 1 seulement si les 4 sont praticables. `avancerSansTraverserLesMurs` : si dx n'est pas nul et que la zone décalée de dx (seulement) est libre, appliquer dx ; puis pareil pour dy, depuis la NOUVELLE position.
+
+</details>
+
+<details><summary>Indice 3 — l'algorithme en français</summary>
+
+`zoneLibre` en une seule expression : estPraticable(type au coin haut-gauche) ET ... ET estPraticable(type au coin bas-droit) ; le coin haut-gauche est en (x - demiCote, y - demiCote). Avancer : aBouge ← 0 ; si dx ≠ 0 ET zoneLibre(carte, x + dx, y, TAILLE_HEROS / 2), alors x ← x + dx et aBouge ← 1 ; si dy ≠ 0 ET zoneLibre(carte, x, y + dy, TAILLE_HEROS / 2), alors y ← y + dy et aBouge ← 1 ; renvoyer aBouge.
+
+</details>
+
+
+## Partie 4 — La caméra qui tourne
 
 Fonctions : `mettreAJourCamera` — fichier `logique/joueur.c` — tests : `testCameraSurLaCible, testCameraTourneEnDouceur, testCameraPrendLePlusCourtChemin`
 
 <details><summary>Indice 1 — une question pour démarrer</summary>
 
-Calculez à la main `differenceAngles(3.0f, -3.0f)` en lisant son code dans `outils.c`. Comparez avec `-3.0 - 3.0`.
+Calculez à la main `differenceAngles(3.0f, -3.0f)` en relisant votre code (ou celui de votre coéquipier) dans `outils.c`. Comparez avec `-3.0 - 3.0`.
 
 </details>
 
@@ -71,7 +94,7 @@ Exemple analogue : un radiateur qui, chaque minute, rattrape 12 % de l'écart en
 </details>
 
 
-## Partie 4 — Tourner et s'animer
+## Partie 5 — Tourner et s'animer
 
 Fonctions : `tournerJoueur`, `animerJoueur` — fichier `logique/joueur.c` — tests : `testTourner, testAngleResteEntreMoinsPiEtPi, testAnimation`
 

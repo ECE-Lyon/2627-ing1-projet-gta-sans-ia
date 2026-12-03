@@ -46,20 +46,25 @@ int emplacementVehiculeLibre(const Partie *pPartie) {
 
 /* ---------- Initialisation ---------- */
 
-/* (fonction interne à ce fichier) Gare une voiture au hasard sur une case du type demandé. */
-void garerVoitureAuHasard(Partie *pPartie, int typeCase) {
+int garerVoitureAuHasard(Partie *pPartie, int typeCase, float distanceMinHeros) {
     int indice = emplacementVehiculeLibre(pPartie);
     int ligne, colonne, modele;
     float x, y, angle;
     Vehicule *pVehicule;
 
-    if (indice < 0 || !trouverCaseAuHasard(&pPartie->carte, typeCase, &ligne, &colonne)) {
-        return;
+    if (indice < 0) {
+        return 0;
+    }
+    caseAuHasardAutour(pixelVersCase(positionHerosY(pPartie)), pixelVersCase(positionHerosX(pPartie)), RAYON_APPARITION,
+                       &ligne, &colonne);
+    if (typeDeCase(&pPartie->carte, ligne, colonne) != typeCase) {
+        return 0;   /* pas le bon type de case : on réessaiera plus tard */
     }
     x = centreDeCase(colonne);
     y = centreDeCase(ligne);
-    if (trouverVehiculeLePlusProche(pPartie->vehicules, NB_MAX_VEHICULES, x, y, TAILLE_CASE * 2.0f) >= 0) {
-        return;   /* déjà une voiture juste à côté : on n'insiste pas */
+    if (distance(x, y, positionHerosX(pPartie), positionHerosY(pPartie)) < distanceMinHeros
+        || trouverVehiculeLePlusProche(pPartie->vehicules, NB_MAX_VEHICULES, x, y, TAILLE_CASE * 2.0f) >= 0) {
+        return 0;   /* trop près du héros, ou déjà une voiture juste à côté : on n'insiste pas */
     }
     modele = hasardPourcentage(25) ? MODELE_SPORT : hasardEntre(MODELE_BERLINE, MODELE_CAMIONNETTE);
     pVehicule = &pPartie->vehicules[indice];
@@ -72,13 +77,14 @@ void garerVoitureAuHasard(Partie *pPartie, int typeCase) {
     initialiserVehicule(pVehicule, modele, ROLE_GAREE, x, y, angle);
     if (!positionLibreVehicule(&pPartie->carte, pVehicule, x, y, pVehicule->angle)) {
         pVehicule->actif = 0;   /* ne rentre pas à cet endroit : tant pis */
-        return;
+        return 0;
     }
     pVehicule->couleur = hasardEntre(0, NB_COULEURS_VEHICULE - 1);
+    return 1;
 }
 
 void initialiserPartie(Partie *pPartie) {
-    int i;
+    int i, nbGarees;
 
     chargerCarte(&pPartie->carte);
     initialiserJoueur(&pPartie->joueur, LIGNE_DEPART, COLONNE_DEPART);
@@ -98,8 +104,9 @@ void initialiserPartie(Partie *pPartie) {
                         centreDeCase(COLONNE_DEPART + 3), centreDeCase(LIGNE_DEPART), 0);
     pPartie->vehicules[0].couleur = 1;
 
-    for (i = 0; i < NB_VOITURES_GAREES; i++) {
-        garerVoitureAuHasard(pPartie, i < 6 ? CASE_PARKING : CASE_TROTTOIR);
+    nbGarees = 1;   /* la voiture de sport */
+    for (i = 0; i < 40 * NB_VOITURES_GAREES && nbGarees < NB_VOITURES_GAREES; i++) {   /* beaucoup d'essais tombent à côté */
+        nbGarees = nbGarees + garerVoitureAuHasard(pPartie, i % 3 == 0 ? CASE_PARKING : CASE_TROTTOIR, 3 * TAILLE_CASE);
     }
     for (i = 0; i < NB_VOITURES_TRAFIC; i++) {
         apparitionVehiculeTrafic(pPartie, 8 * TAILLE_CASE);
@@ -108,7 +115,7 @@ void initialiserPartie(Partie *pPartie) {
         apparitionPieton(pPartie, 3 * TAILLE_CASE);
     }
 
-    initialiserMission(&pPartie->mission, &pPartie->carte);
+    initialiserMission(&pPartie->mission, &pPartie->carte, pPartie->joueur.x, pPartie->joueur.y);
     initialiserRecherche(&pPartie->recherche);
     calculerDistancesVersHeros(pPartie);
     calculerDistancesVersRoutes(pPartie);
@@ -129,7 +136,7 @@ void initialiserPartie(Partie *pPartie) {
                       pPartie->joueur.x, pPartie->joueur.y, pPartie->joueur.angle);
 }
 
-/* ---------- Étape 2, bloc C, partie 1 : prendre ou quitter un véhicule ---------- */
+/* ---------- Bloc C, partie 1 : prendre ou quitter un véhicule ---------- */
 
 /* (fonction interne) Cherche une place libre à côté du véhicule pour faire descendre le héros.
  * Renvoie 1 si elle en trouve une (et y place le héros). */
@@ -219,18 +226,18 @@ void mettreAJourPartie(Partie *pPartie, const Entrees *pEntrees) {
     /* --- Le héros --- */
     pVehicule = vehiculeDuHeros(pPartie);
     if (pVehicule == NULL) {
-        deplacerJoueurAPied(&pPartie->joueur, pEntrees, &pPartie->carte);   /* étape 1 */
+        deplacerJoueurAPied(&pPartie->joueur, pEntrees, &pPartie->carte);   /* bloc B */
     } else {
         if (piloterVehicule(pVehicule, pEntrees->haut, pEntrees->bas, pEntrees->gauche, pEntrees->droite,
-                            &pPartie->carte)) {                             /* étape 2 */
-            penaliserChoc(&pPartie->mission);                               /* étape 3 */
+                            &pPartie->carte)) {                             /* bloc C */
+            penaliserChoc(&pPartie->mission);                               /* bloc E */
         }
         pPartie->joueur.x = pVehicule->x;
         pPartie->joueur.y = pVehicule->y;
         pPartie->joueur.angle = pVehicule->angle;
     }
     if (pEntrees->action) {
-        prendreOuQuitterVehicule(pPartie);                                  /* étape 2 */
+        prendreOuQuitterVehicule(pPartie);                                  /* bloc C */
     }
     if (pPartie->compteurTir > 0) {
         pPartie->compteurTir--;
@@ -240,18 +247,18 @@ void mettreAJourPartie(Partie *pPartie, const Entrees *pEntrees) {
     }
 
     /* --- Le monde --- */
-    mettreAJourTrafic(pPartie);                                             /* étape 2 */
-    mettreAJourPietons(pPartie);                                            /* étape 2 */
+    mettreAJourTrafic(pPartie);                                             /* bloc D */
+    mettreAJourPietons(pPartie);                                            /* bloc D */
     mettreAJourProjectiles(pPartie);                                        /* bonus */
-    gererCollisionsVehicules(pPartie);                                      /* étape 2 */
+    gererCollisionsVehicules(pPartie);                                      /* bloc C */
     pVehicule = vehiculeDuHeros(pPartie);
     if (pVehicule != NULL) {                    /* les chocs ont pu déplacer la voiture du héros */
         pPartie->joueur.x = pVehicule->x;
         pPartie->joueur.y = pVehicule->y;
     }
-    mettreAJourMission(pPartie);                                            /* étape 3 */
-    mettreAJourPolice(pPartie);                                             /* étape 3 */
+    mettreAJourMission(pPartie);                                            /* bloc E */
+    mettreAJourPolice(pPartie);                                             /* bloc F */
 
     mettreAJourCamera(&pPartie->cameraX, &pPartie->cameraY, &pPartie->cameraAngle,
-                      pPartie->joueur.x, pPartie->joueur.y, pPartie->joueur.angle);                  /* étape 1 */
+                      pPartie->joueur.x, pPartie->joueur.y, pPartie->joueur.angle);                  /* bloc B */
 }

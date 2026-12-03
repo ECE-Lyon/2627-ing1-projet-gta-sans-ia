@@ -15,3 +15,6 @@ Thumbs.db
 
 # Secrets : ne jamais commiter de jeton
 .env
+
+# Python
+__pycache__/

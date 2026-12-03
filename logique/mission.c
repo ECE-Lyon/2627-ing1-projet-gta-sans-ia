@@ -1,5 +1,5 @@
 /*
- * mission.c — ÉTAPE 3 (bloc E) : les missions.
+ * mission.c — bloc E : les missions.
  */
 #include <stdio.h>
 #include "mission.h"
@@ -7,30 +7,42 @@
 #include "vehicule.h"
 #include "outils.h"
 
-/* ===== Préparation ===== */
+/* ===== Partie 5 : la cabine qui sonne ===== */
 
-/* (fonction interne) Choisit une cabine qui sonne, différente de la précédente si possible. */
-void choisirCabine(Mission *pMission, const Carte *pCarte) {
-    int essai;
-    int ligne = pMission->ligneCabine;
-    int colonne = pMission->colonneCabine;
-
-    for (essai = 0; essai < 20; essai++) {
-        if (trouverCaseAuHasard(pCarte, CASE_CABINE, &ligne, &colonne)
-            && (ligne != pMission->ligneCabine || colonne != pMission->colonneCabine)) {
-            break;
-        }
-    }
-    pMission->ligneCabine = ligne;
-    pMission->colonneCabine = colonne;
+/* ===== TODO(etudiant) — Bloc E — Partie 5 : La cabine et la flèche ===========================================
+ * But       : choisirCabine : choisir au hasard la cabine qui sonne (une case CASE_CABINE), à moins de 45 cases du héros
+ *             (la ville est grande !) et différente de la précédente. Au plus 60 essais : si on n'a rien trouvé, on garde
+ *             la dernière cabine tirée.
+ *             objectifMission : écrit dans *pX, *pY la position de l'objectif actuel, que la flèche jaune montre :
+ *               aucune mission -> la cabine ; aller au départ -> le départ (mallette) ou, pour une mission voiture, la
+ *               voiture du bon modèle la plus proche du héros ; aller à l'arrivée -> l'arrivée ; mission finie -> rien.
+ * Reçoit    : choisirCabine : pMission (modifiée : ligneCabine, colonneCabine), la carte, la position du héros (pixels).
+ *             objectifMission : la partie (non modifiée), deux pointeurs de float (modifiés).
+ * Renvoie   : choisirCabine : rien. objectifMission : 1 s'il y a un objectif, 0 sinon (aucune voiture du bon modèle,
+ *             ou mission terminée).
+ * Exemples  : héros au départ, 20 appels de choisirCabine -> toujours une cabine à moins de 45 cases, jamais deux fois la même
+ *             aucune mission -> *pX, *pY = centre de la case de la cabine, renvoie 1
+ *             mission voiture de sport, sportives à 900 et 300 pixels, berline à 100 -> la sportive à 300 pixels
+ * Pistes    : trouverCaseAuHasard (carte.h) tire une case d'un type donné. Quelles sont les trois conditions pour garder la cabine ?
+ *             Pour la voiture la plus proche : même recherche du minimum qu'au bloc C.
+ * Tests     : tests/test_mission.c -> testUneCabineSonneAuDepart, testCabineProcheDuHeros, testObjectifMallette, testObjectifVoitureLaPlusProche
+ * Indices   : docs/indices/bloc-E.md (partie 5), à ouvrir niveau par niveau
+ * ============================================================================================================== */
+void choisirCabine(Mission *pMission, const Carte *pCarte, float herosX, float herosY) {
+    /* Les lignes (void) évitent l'avertissement « paramètre inutilisé » : effacez-les quand vous codez. */
+    (void) herosX;
+    (void) herosY;
+    trouverCaseAuHasard(pCarte, CASE_CABINE, &pMission->ligneCabine, &pMission->colonneCabine);   /* provisoire : n'importe laquelle */
 }
 
-void initialiserMission(Mission *pMission, const Carte *pCarte) {
+/* ===== Préparation ===== */
+
+void initialiserMission(Mission *pMission, const Carte *pCarte, float herosX, float herosY) {
     pMission->etat = MISSION_AUCUNE;
     pMission->type = MISSION_MALLETTE;
     pMission->ligneCabine = -1;
     pMission->colonneCabine = -1;
-    choisirCabine(pMission, pCarte);
+    choisirCabine(pMission, pCarte, herosX, herosY);
     pMission->ligneDepart = pMission->ligneCabine;
     pMission->colonneDepart = pMission->colonneCabine;
     pMission->ligneArrivee = pMission->ligneCabine;
@@ -42,9 +54,20 @@ void initialiserMission(Mission *pMission, const Carte *pCarte) {
 }
 
 /* (fonction interne) Tire une case de trottoir à au moins distanceMin pixels du point (x, y). */
-void trottoirAuHasardLoinDe(const Carte *pCarte, float x, float y, float distanceMin, int *pLigne, int *pColonne) {
+void trottoirAuHasardLoinDe(const Carte *pCarte, float x, float y, float distanceMin, float distanceMax,
+                            int *pLigne, int *pColonne) {
     int essai;
+    float d;
 
+    /* On tire des cases dans le carré qui entoure le cercle de rayon distanceMax... */
+    for (essai = 0; essai < 300; essai++) {
+        caseAuHasardAutour(pixelVersCase(y), pixelVersCase(x), (int) (distanceMax / TAILLE_CASE), pLigne, pColonne);
+        d = distance(x, y, centreDeCase(*pColonne), centreDeCase(*pLigne));
+        if (typeDeCase(pCarte, *pLigne, *pColonne) == CASE_TROTTOIR && d >= distanceMin && d <= distanceMax) {
+            return;
+        }
+    }
+    /* ...et si on n'a rien trouvé (au bord de la carte, par exemple) : n'importe quel trottoir assez loin. */
     for (essai = 0; essai < 100; essai++) {
         trouverCaseAuHasard(pCarte, CASE_TROTTOIR, pLigne, pColonne);
         if (distance(x, y, centreDeCase(*pColonne), centreDeCase(*pLigne)) >= distanceMin) {
@@ -57,8 +80,8 @@ void trottoirAuHasardLoinDe(const Carte *pCarte, float x, float y, float distanc
 
 /* ===== TODO(etudiant) — Bloc E — Partie 1 : Une mission au hasard ============================================
  * But       : Tirer une nouvelle mission (une chance sur deux pour chaque type) et passer à l'état MISSION_ALLER_DEPART.
- *             - MISSION_MALLETTE : départ sur un trottoir à au moins 12 cases du héros, arrivée sur un trottoir à au
- *               moins 20 cases du départ. Récompense : 100 $ + 10 $ par case (entière) entre départ et arrivée.
+ *             - MISSION_MALLETTE : départ sur un trottoir entre 12 et 40 cases du héros, arrivée sur un trottoir entre 20
+ *               et 60 cases du départ (la ville est grande). Récompense : 100 $ + 10 $ par case (entière) entre départ et arrivée.
  *               Chrono (en images) : (distance héros->départ + distance départ->arrivée) / 5, plus 15 secondes.
  *             - MISSION_VOITURE : modèle demandé au hasard (berline, sport ou camionnette) ; départ et arrivée = la case
  *               du receleur. Récompense : 400 $ (berline), 700 $ (sport), 500 $ (camionnette). Chrono : 100 secondes.
@@ -68,7 +91,7 @@ void trottoirAuHasardLoinDe(const Carte *pCarte, float x, float y, float distanc
  *             voiture de sport -> 700 $, chrono 100 * IMAGES_PAR_SECONDE
  * Pistes    : Fonctions utiles : hasardPourcentage, hasardEntre, trottoirAuHasardLoinDe, trouverCaseAuHasard, distance.
  *             N'oubliez pas compteurResultat = 0.
- * Tests     : tests/test_mission.c -> testMissionMalletteCoherente, testMissionVoitureCoherente, testMalletteDuDebutALaFin
+ * Tests     : tests/test_mission.c -> testMissionMalletteCoherente, testMissionVoitureCoherente, testLesDeuxTypesSortentAuHasard
  * Indices   : docs/indices/bloc-E.md (partie 1), à ouvrir niveau par niveau
  * ============================================================================================================== */
 void genererMission(Mission *pMission, const Carte *pCarte, float joueurX, float joueurY) {
@@ -127,7 +150,7 @@ int secondesRestantes(const Mission *pMission) {
     return 0;
 }
 
-/* TODO(etudiant) — Bloc E — Partie 4 (même spécification que texteConsigne) */
+/* TODO(etudiant) — Bloc E — Partie 5 (même spécification que choisirCabine) */
 int objectifMission(const Partie *pPartie, float *pX, float *pY) {
     /* Les lignes (void) évitent l'avertissement « paramètre inutilisé » : effacez-les quand vous codez. */
     (void) pPartie;
@@ -136,21 +159,20 @@ int objectifMission(const Partie *pPartie, float *pX, float *pY) {
     return 0;
 }
 
-/* ===== TODO(etudiant) — Bloc E — Partie 4 : Consigne et objectif =============================================
- * But       : texteConsigne : écrit dans texte la consigne affichée en bas de l'écran, selon l'état de la mission :
- *               aucune -> parle de la cabine ; aller au départ -> « Récupérez la mallette » ou « Empruntez une <modèle> » ;
+/* ===== TODO(etudiant) — Bloc E — Partie 4 : Les textes de la consigne ========================================
+ * But       : Écrire dans texte la consigne affichée en bas de l'écran, selon l'état de la mission :
+ *               aucune -> parle de la cabine (« Une cabine sonne : allez décrocher ! ») ;
+ *               aller au départ -> « Récupérez la mallette » ou « Empruntez une <modèle> » ;
  *               aller à l'arrivée -> « Livrez la mallette (<récompense> $) » ou « Livrez la <modèle> chez le receleur » ;
  *               réussie, ratée -> un petit mot. Le texte ne doit JAMAIS dépasser tailleTexte caractères (avec le '\0').
- *             objectifMission : écrit dans *pX, *pY la position de l'objectif actuel (la cabine, le départ, l'arrivée ; pour
- *             une mission voiture à l'état ALLER_DEPART : la voiture du bon modèle la plus proche du héros).
- * Reçoit    : La partie (non modifiée), un tableau de caractères et sa taille ; ou deux pointeurs de float (modifiés).
- * Renvoie   : texteConsigne : rien. objectifMission : 1 s'il y a un objectif, 0 sinon (aucune voiture du bon
- *             modèle, ou mission terminée).
+ * Reçoit    : La partie (non modifiée), un tableau de caractères texte (modifié) et sa taille tailleTexte.
+ * Renvoie   : rien (le texte est écrit dans le tableau).
  * Exemples  : mission mallette en livraison, récompense 350 -> « Livrez la mallette (350 $) »
- *             aucune mission -> objectif = centre de la case de la cabine, renvoie 1
- * Pistes    : snprintf(texte, tailleTexte, "...%d...", valeur) écrit sans jamais déborder.
- *             nomModele(modele) donne le nom d'un modèle. Un switch sur l'état, dans les deux fonctions.
- * Tests     : tests/test_mission.c -> testConsigneEtObjectif, testConsigneSelonLEtat, testObjectifVoitureLaPlusProche
+ *             mission voiture, modèle MODELE_CAMIONNETTE, aller au départ -> « Empruntez une camionnette »
+ *             tailleTexte = 6 -> au plus 5 lettres, puis '\0'
+ * Pistes    : snprintf(texte, tailleTexte, "...%d...", valeur) écrit sans jamais déborder ; %s insère une chaîne.
+ *             nomModele(modele) donne le nom d'un modèle. Un switch sur l'état, puis un if sur le type de mission.
+ * Tests     : tests/test_mission.c -> testConsigneMallette, testConsigneVoitureNommeLeModele, testConsigneSelonLEtat
  * Indices   : docs/indices/bloc-E.md (partie 4), à ouvrir niveau par niveau
  * ============================================================================================================== */
 void texteConsigne(const Partie *pPartie, char texte[], int tailleTexte) {

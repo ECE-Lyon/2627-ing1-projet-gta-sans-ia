@@ -14,7 +14,7 @@
 - Pointeurs vers une structure et l'opérateur `->` (vu rapidement)
 - Tableaux automatiques 1D et **2D** (2D vu rapidement)
 - Structures (`struct`, `typedef struct`)
-- Chaînes de caractères (survolées) : tableaux de `char`, `'\0'`
+- Chaînes de caractères (survolées) : tableaux de `char`, `'\0'` ; le projet les utilise pour les textes de l'affichage à l'écran (HUD)
 - Programmation multi-fichiers : `.c` / `.h`, gardes d'inclusion `#ifndef`
 
 ## 🆕 Introduites par le projet
@@ -28,6 +28,7 @@
 | `enum` | E | Pour les états (machine à états des missions, de la police). |
 | `sprintf` / `snprintf` | E | Pour construire les textes du HUD. |
 | `const` sur un paramètre pointeur | B | Pour dire « cette fonction ne modifie pas la carte ». |
+| `short` | départ | Un entier plus petit : la carte de la ville compte des dizaines de milliers de cases. |
 
 ## ❌ Hors programme : ne pas utiliser dans `logique/` et `tests/`
 

@@ -1,17 +1,20 @@
-# Questions de compréhension — bloc B : Le héros à pied (étape 1)
+# Questions de compréhension — bloc B : Le héros à pied (semaine 1)
 
 > Chaque membre répond **seul**, **avec ses mots**, aux 3 questions de **sa** partie, puis commite ce fichier **depuis son propre compte**. Une réponse recopiée ou générée ne vous aidera pas à l'oral : on vous posera ces questions, et d'autres.
 
-| Partie | Membre (prénom et login) | Niveau d'indice utilisé (0 à 3) |
-|---|---|---|
-| 1 — Avancer et reculer | | |
-| 2 — Ne pas traverser les murs | | |
-| 3 — La caméra qui tourne | | |
-| 4 — Tourner et s'animer | | |
+Le tableau garde la trace de qui a fait quoi : au bloc suivant, personne ne reprend le même type de partie, et ce n'est pas toujours la même personne qui fait deux parties.
+
+| Partie | Type | Membre (prénom et @login) | Deux parties dans ce bloc ? | Niveau d'indice utilisé (0 à 3) |
+|---|---|---|---|---|
+| 1 — Avancer et reculer | déplacements | | | |
+| 2 — Les cases où l'on peut marcher | règles | | | |
+| 3 — Ne pas traverser les murs | collisions | | | |
+| 4 — La caméra qui tourne | déplacements | | | |
+| 5 — Tourner et s'animer | affichage | | | |
 
 ## Partie 1 — Avancer et reculer
 
-**1. Votre partie.** Pourquoi teste-t-on l'axe x puis l'axe y séparément ? Que se passe-t-il contre un mur si on teste les deux d'un coup ?
+**1. Votre partie.** Pourquoi le héros recule-t-il deux fois moins vite qu'il n'avance ? Où le changeriez-vous pour qu'il recule aussi vite ?
 
 Réponse :
 
@@ -26,7 +29,24 @@ Réponse :
 Réponse :
 
 
-## Partie 2 — Ne pas traverser les murs
+## Partie 2 — Les cases où l'on peut marcher
+
+**1. Votre partie.** Pourquoi l'ordre des paramètres de `typeDeCase` (ligne, puis colonne) est-il l'inverse de celui des pixels (x, puis y) ? Que se passerait-il si on les inversait ?
+
+Réponse :
+
+
+**2. Décoder le code fourni.** Dans `piloterVehicule` (`logique/vehicule.c`), à quoi sert `typeDeCaseAuPixel` ? Quel effet a l'herbe sur la voiture ?
+
+Réponse :
+
+
+**3. Une notion.** Qu'est-ce qu'un `switch` dont plusieurs `case` n'ont pas de `break` ? Pourquoi est-ce pratique ici, et dangereux ailleurs ?
+
+Réponse :
+
+
+## Partie 3 — Ne pas traverser les murs
 
 **1. Votre partie.** Si on donnait au héros la taille de deux cases, votre `zoneLibre` serait-elle encore juste ? Donnez un exemple où elle se tromperait.
 
@@ -38,12 +58,12 @@ Réponse :
 Réponse :
 
 
-**3. Une notion.** Qu'est-ce qu'un `switch` dont plusieurs `case` n'ont pas de `break` ? Pourquoi est-ce pratique ici, et dangereux ailleurs ?
+**3. Une notion.** Dans l'expression `a && b && c && d`, si `a` vaut 0, les autres sont-ils calculés ? Qu'est-ce que cela change pour votre `zoneLibre` ?
 
 Réponse :
 
 
-## Partie 3 — La caméra qui tourne
+## Partie 4 — La caméra qui tourne
 
 **1. Votre partie.** Pourquoi la caméra ne copie-t-elle pas directement l'angle du héros ? Qu'est-ce que le joueur verrait ?
 
@@ -60,7 +80,7 @@ Réponse :
 Réponse :
 
 
-## Partie 4 — Tourner et s'animer
+## Partie 5 — Tourner et s'animer
 
 **1. Votre partie.** Que se passe-t-il si on appuie sur gauche et droite en même temps ? Est-ce le comportement voulu ?
 

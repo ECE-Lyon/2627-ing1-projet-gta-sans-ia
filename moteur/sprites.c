@@ -44,7 +44,13 @@ const char *chargerSprites(Sprites *pSprites) {
     pSprites->cabine = chargerImage("cabine.png");
     pSprites->garage = chargerImage("garage.png");
     pSprites->receleur = chargerImage("receleur.png");
-    pSprites->palmier = chargerImage("palmier.png");
+    pSprites->place = chargerImage("sol-place.png");
+    pSprites->rail = chargerImage("sol-rail.png");
+    pSprites->arbre = chargerImage("arbre.png");
+    for (i = 0; i < NB_MONUMENTS; i++) {
+        snprintf(nom, sizeof nom, "monument-%s.png", monument(i)->image);
+        pSprites->monuments[i] = chargerImage(nom);
+    }
     for (i = 0; i < NB_TOITS; i++) {
         snprintf(nom, sizeof nom, "toit-%d.png", i);
         pSprites->toits[i] = chargerImage(nom);
@@ -92,7 +98,12 @@ void libererSprites(Sprites *pSprites) {
     al_destroy_bitmap(pSprites->cabine);
     al_destroy_bitmap(pSprites->garage);
     al_destroy_bitmap(pSprites->receleur);
-    al_destroy_bitmap(pSprites->palmier);
+    al_destroy_bitmap(pSprites->place);
+    al_destroy_bitmap(pSprites->rail);
+    al_destroy_bitmap(pSprites->arbre);
+    for (i = 0; i < NB_MONUMENTS; i++) {
+        al_destroy_bitmap(pSprites->monuments[i]);
+    }
     for (i = 0; i < NB_TOITS; i++) {
         al_destroy_bitmap(pSprites->toits[i]);
     }

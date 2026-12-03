@@ -220,6 +220,14 @@ def tuiles():
     ImageDraw.Draw(bordure).rectangle([0, 0, CASE, 5], fill=(170, 166, 176, 255))
     ImageDraw.Draw(bordure).line([(0, 5), (CASE, 5)], fill=(70, 68, 78, 255), width=1)
     t["bordure"] = bordure
+    t["place"] = bruit(CASE, CASE, (192, 104, 72), 7, 6)                      # le sable rouge de Bellecour
+    rail = bruit(CASE, CASE, (96, 88, 80), 10, 7)                            # ballast
+    d = ImageDraw.Draw(rail)
+    for y in range(4, CASE, 12):                                             # traverses
+        d.rectangle([10, y, 54, y + 5], fill=(110, 80, 55, 255))
+    for x in (18, 44):                                                       # les deux rails
+        d.rectangle([x, 0, x + 2, CASE], fill=(200, 200, 205, 255))
+    t["rail"] = rail
     ombre = Image.new("RGBA", (CASE, 16), (0, 0, 0, 0))
     for y in range(16):                                                      # ombre portée d'un bâtiment (dégradé)
         ImageDraw.Draw(ombre).line([(0, y), (CASE, y)], fill=(0, 0, 0, int(120 * (1 - y / 16))))
@@ -227,32 +235,24 @@ def tuiles():
     return t
 
 
-def palmier():
+def arbre():
+    """Un platane vu du dessus : une couronne ronde et touffue."""
     taille = 128
     image = toile(taille, taille)
     d = ImageDraw.Draw(image)
-    c = taille / 2
     rng = random.Random(7)
     ombre = Image.new("RGBA", image.size, (0, 0, 0, 0))
-    do = ImageDraw.Draw(ombre)
-    for k in range(8):
-        a = k * 2 * math.pi / 8 + rng.uniform(-0.2, 0.2)
-        longueur = rng.uniform(40, 52)
-        for p in range(14):
-            t = p / 14
-            px, py = c + math.cos(a) * longueur * t, c + math.sin(a) * longueur * t
-            largeur = 9 * math.sin(math.pi * min(1, t * 1.2))
-            do.ellipse(r(px + 6 - largeur, py + 8 - largeur, px + 6 + largeur, py + 8 + largeur), fill=(0, 0, 0, 90))
-            vert = (int(40 + 60 * t), int(130 + 70 * (1 - t)), int(60 + 20 * t), 255)
-            d.ellipse(r(px - largeur, py - largeur, px + largeur, py + largeur), fill=vert)
-        for p in range(2, 13):                                               # nervure centrale
-            t = p / 14
-            d.point(r(c + math.cos(a) * longueur * t, c + math.sin(a) * longueur * t), fill=(30, 80, 40, 255))
-    d.ellipse(r(c - 7, c - 7, c + 7, c + 7), fill=(120, 84, 48, 255))       # tronc (vu de dessus)
-    for k in range(3):                                                       # noix de coco
-        a = k * 2.1
-        d.ellipse(r(c + math.cos(a) * 5 - 3, c + math.sin(a) * 5 - 3, c + math.cos(a) * 5 + 3, c + math.sin(a) * 5 + 3), fill=(90, 60, 30, 255))
-    ombre = ombre.filter(ImageFilter.GaussianBlur(3 * S))
+    ImageDraw.Draw(ombre).ellipse(r(22, 26, 112, 114), fill=(0, 0, 0, 100))
+    for k in range(26):                                                      # touffes de feuillage
+        a = rng.uniform(0, 2 * math.pi)
+        dist = rng.uniform(0, 30)
+        x, y, rayon = 64 + math.cos(a) * dist, 64 + math.sin(a) * dist, rng.uniform(12, 20)
+        vert = (rng.randint(50, 80), rng.randint(110, 145), rng.randint(45, 70), 255)
+        d.ellipse(r(x - rayon, y - rayon, x + rayon, y + rayon), fill=vert)
+    for k in range(14):                                                      # reflets du soleil (au nord-ouest)
+        x, y = 64 + rng.uniform(-30, 5), 64 + rng.uniform(-30, 5)
+        d.ellipse(r(x - 5, y - 5, x + 5, y + 5), fill=(120, 175, 95, 200))
+    ombre = ombre.filter(ImageFilter.GaussianBlur(4 * S))
     return reduire(Image.alpha_composite(ombre, image))
 
 
@@ -283,38 +283,225 @@ def objet_sur_trottoir(type_objet):
 
 
 # ---------------------------------------------------------------- toits (blocs de 4 x 4 cases)
-TOITS = [((70, 72, 84), (255, 60, 170)), ((122, 72, 58), (0, 210, 255)), ((150, 138, 112), (255, 210, 40)),
-         ((72, 86, 108), (170, 90, 255)), ((84, 100, 88), (60, 235, 150)), ((110, 106, 110), (255, 130, 40))]
+# Lyon : des toits de tuiles « canal » orangées, et quelques toits plats en zinc ou en gravier.
+TOITS = [("tuiles", (178, 92, 58)), ("tuiles", (196, 118, 72)), ("zinc", (128, 134, 142)),
+         ("tuiles", (164, 80, 54)), ("gravier", (150, 146, 136)), ("tuiles", (186, 104, 66))]
 
 
 def toit(numero):
     taille = 4 * CASE
-    base, neon = TOITS[numero]
+    genre, base = TOITS[numero]
     rng = random.Random(100 + numero)
-    image = bruit(taille, taille, base, 4, 50 + numero, 2)
+    image = bruit(taille, taille, base, 5, 50 + numero, 2)
     d = ImageDraw.Draw(image)
-    d.rectangle([0, 0, taille - 1, taille - 1], outline=tuple(min(255, v + 45) for v in base) + (255,), width=8)   # rebord
-    d.rectangle([8, 8, taille - 9, taille - 9], outline=tuple(max(0, v - 25) for v in base) + (255,), width=3)
-    d.line([(3, 3), (taille - 4, 3)], fill=neon + (255,), width=3)                                                  # néon
-    d.line([(3, 3), (3, taille - 4)], fill=neon + (255,), width=3)
-    for _ in range(rng.randint(2, 4)):                                       # climatiseurs
-        x, y = rng.randint(24, taille - 70), rng.randint(24, taille - 70)
-        d.rectangle([x + 4, y + 4, x + 40, y + 34], fill=(0, 0, 0, 80))
-        d.rectangle([x, y, x + 36, y + 30], fill=(170, 172, 178, 255), outline=(110, 110, 118, 255), width=2)
-        d.ellipse([x + 8, y + 5, x + 28, y + 25], fill=(90, 92, 100, 255))
-        d.line([(x + 18, y + 7), (x + 18, y + 23)], fill=(150, 150, 160, 255), width=2)
-        d.line([(x + 10, y + 15), (x + 26, y + 15)], fill=(150, 150, 160, 255), width=2)
-    if numero % 2 == 0:                                                      # verrière
-        x, y = rng.randint(30, 120), rng.randint(30, 120)
-        d.rectangle([x, y, x + 80, y + 50], fill=(60, 110, 150, 255), outline=(200, 210, 220, 255), width=3)
-        for k in range(1, 4):
-            d.line([(x + k * 20, y), (x + k * 20, y + 50)], fill=(200, 210, 220, 255), width=2)
-    else:                                                                    # réservoir d'eau
-        x, y = rng.randint(40, 160), rng.randint(40, 160)
-        d.ellipse([x + 5, y + 5, x + 55, y + 55], fill=(0, 0, 0, 80))
-        d.ellipse([x, y, x + 50, y + 50], fill=(150, 120, 90, 255), outline=(100, 80, 60, 255), width=3)
-        d.ellipse([x + 15, y + 15, x + 35, y + 35], outline=(100, 80, 60, 255), width=2)
+    if genre == "tuiles":
+        for y in range(0, taille, 8):                                        # rangées de tuiles
+            d.line([(0, y), (taille, y)], fill=tuple(max(0, v - 35) for v in base) + (255,), width=2)
+            for x in range((y // 8) % 2 * 6, taille, 12):
+                d.line([(x, y), (x, y + 8)], fill=tuple(max(0, v - 20) for v in base) + (255,), width=1)
+        d.line([(0, taille // 2), (taille, taille // 2)], fill=tuple(min(255, v + 30) for v in base) + (255,), width=5)  # faîtage
+        for _ in range(rng.randint(3, 6)):                                   # cheminées
+            x, y = rng.randint(20, taille - 40), rng.randint(20, taille - 40)
+            d.rectangle([x + 4, y + 4, x + 22, y + 16], fill=(0, 0, 0, 70))
+            d.rectangle([x, y, x + 18, y + 12], fill=(205, 196, 180, 255), outline=(120, 110, 100, 255), width=2)
+    else:
+        if genre == "zinc":
+            for x in range(0, taille, 14):                                   # joints du zinc
+                d.line([(x, 0), (x, taille)], fill=tuple(min(255, v + 25) for v in base) + (255,), width=2)
+        d.rectangle([0, 0, taille - 1, taille - 1], outline=tuple(min(255, v + 40) for v in base) + (255,), width=6)
+        for _ in range(rng.randint(2, 3)):                                   # climatiseurs
+            x, y = rng.randint(24, taille - 70), rng.randint(24, taille - 70)
+            d.rectangle([x + 4, y + 4, x + 40, y + 34], fill=(0, 0, 0, 80))
+            d.rectangle([x, y, x + 36, y + 30], fill=(170, 172, 178, 255), outline=(110, 110, 118, 255), width=2)
+            d.ellipse([x + 8, y + 5, x + 28, y + 25], fill=(90, 92, 100, 255))
     return image
+
+
+# ---------------------------------------------------------------- monuments de Lyon (vus du dessus)
+PIERRE, PIERRE_FONCEE, ARDOISE, VERRE = (232, 226, 210), (190, 182, 165), (88, 98, 112), (120, 170, 205)
+
+
+def monument_vide(largeur, hauteur):
+    """Une toile de largeur x hauteur CASES, et son crayon (coordonnées en pixels du jeu)."""
+    image = toile(largeur * CASE, hauteur * CASE)
+    return image, ImageDraw.Draw(image)
+
+
+def ombre_portee(image, decalage=10):
+    """Ajoute l'ombre du bâtiment (le soleil est au nord-ouest)."""
+    alpha = image.split()[3].point(lambda a: 110 if a > 0 else 0)
+    ombre = Image.new("RGBA", image.size, (0, 0, 0, 0))
+    ombre.putalpha(alpha)
+    ombre = ombre.transform(image.size, Image.AFFINE, (1, 0, -decalage * S, 0, 1, -decalage * S))
+    ombre = ombre.filter(ImageFilter.GaussianBlur(3 * S))
+    return reduire(Image.alpha_composite(ombre, image))
+
+
+def tour_octogonale(d, x, y, rayon, couleur, toit):
+    pts = []
+    for k in range(8):
+        a = math.pi / 8 + k * math.pi / 4
+        pts += r(x + math.cos(a) * rayon, y + math.sin(a) * rayon)
+    d.polygon(pts, fill=couleur, outline=(150, 140, 125, 255), width=S)
+    d.ellipse(r(x - rayon * 0.55, y - rayon * 0.55, x + rayon * 0.55, y + rayon * 0.55), fill=toit)
+
+
+def toit_a_deux_pans(d, x0, y0, x1, y1, couleur, horizontal=True):
+    """Un toit à deux pans : un côté éclairé, un côté dans l'ombre, et le faîtage."""
+    clair = tuple(min(255, v + 25) for v in couleur[:3]) + (255,)
+    if horizontal:
+        m = (y0 + y1) / 2
+        d.rectangle(r(x0, y0, x1, m), fill=clair)
+        d.rectangle(r(x0, m, x1, y1), fill=couleur)
+        d.line(r(x0, m, x1, m), fill=(60, 60, 65, 255), width=2 * S)
+    else:
+        m = (x0 + x1) / 2
+        d.rectangle(r(x0, y0, m, y1), fill=clair)
+        d.rectangle(r(m, y0, x1, y1), fill=couleur)
+        d.line(r(m, y0, m, y1), fill=(60, 60, 65, 255), width=2 * S)
+
+
+# Le sol sous chaque monument (l'image couvre toutes ses cases) : un parvis de pierre, sauf exceptions.
+SOL_MONUMENT = {"theatres": (52, 112, 70), "stade_gerland": (52, 112, 70), "serres": (52, 112, 70),
+                "tour_metallique": (52, 112, 70), "statue": (192, 104, 72)}
+
+
+def monument(nom, largeur, hauteur):
+    image, d = monument_vide(largeur, hauteur)
+    L, H = largeur * CASE, hauteur * CASE
+    sol = bruit(largeur * CASE * S, hauteur * CASE * S, SOL_MONUMENT.get(nom, (176, 172, 164)), 5, 11, 2 * S)
+    if nom not in SOL_MONUMENT:                    # des dalles sur le parvis
+        ds = ImageDraw.Draw(sol)
+        for k in range(0, largeur * CASE * S, 32 * S):
+            ds.line([(k, 0), (k, hauteur * CASE * S)], fill=(150, 146, 140, 255), width=S)
+        for k in range(0, hauteur * CASE * S, 32 * S):
+            ds.line([(0, k), (largeur * CASE * S, k)], fill=(150, 146, 140, 255), width=S)
+    if nom == "basilique":                       # Notre-Dame de Fourvière : nef blanche, 4 tours octogonales, abside
+        d.rectangle(r(70, 70, L - 110, H - 70), fill=PIERRE + (255,), outline=PIERRE_FONCEE + (255,), width=2 * S)
+        toit_a_deux_pans(d, 80, 90, L - 120, H - 90, ARDOISE + (255,))
+        d.ellipse(r(L - 170, 95, L - 50, H - 95), fill=PIERRE + (255,), outline=PIERRE_FONCEE + (255,), width=2 * S)  # abside
+        for (x, y) in ((70, 70), (L - 110, 70), (70, H - 70), (L - 110, H - 70)):
+            tour_octogonale(d, x, y, 40, PIERRE + (255,), (200, 190, 170, 255))
+        d.ellipse(r(18, H / 2 - 16, 50, H / 2 + 16), fill=(230, 190, 60, 255))                        # la Vierge dorée
+    elif nom == "tour_metallique":                 # la « tour Eiffel » de Fourvière : treillis métallique
+        c = L / 2
+        for k in range(5):
+            m = 14 + k * 14
+            d.rectangle(r(m, m, L - m, H - m), outline=(150, 155, 165, 255), width=3 * S)
+        d.line(r(14, 14, L - 14, H - 14), fill=(150, 155, 165, 255), width=2 * S)
+        d.line(r(L - 14, 14, 14, H - 14), fill=(150, 155, 165, 255), width=2 * S)
+        d.ellipse(r(c - 12, c - 12, c + 12, c + 12), fill=(210, 60, 60, 255))                             # balise rouge
+    elif nom == "theatres":                        # les théâtres romains : gradins en demi-cercle
+        for (cx, rayon) in ((L * 0.36, 170), (L * 0.80, 100)):
+            for k in range(8):
+                ro = rayon - k * rayon / 10
+                d.pieslice(r(cx - ro, H - 30 - ro, cx + ro, H - 30 + ro), 180, 360,
+                           fill=(214 - k * 6, 196 - k * 6, 160 - k * 6, 255), outline=(150, 135, 110, 255), width=S)
+            d.rectangle(r(cx - rayon * 0.9, H - 34, cx + rayon * 0.9, H - 14), fill=(200, 180, 140, 255))  # la scène
+    elif nom == "cathedrale":                      # Saint-Jean : longue nef, deux tours sur la façade, abside
+        toit_a_deux_pans(d, 52, 70, L - 52, H - 60, ARDOISE + (255,), horizontal=False)
+        d.rectangle(r(40, 60, L - 40, H - 50), outline=PIERRE_FONCEE + (255,), width=4 * S)
+        for x in (40, L - 90):
+            d.rectangle(r(x, 20, x + 50, 80), fill=PIERRE + (255,), outline=PIERRE_FONCEE + (255,), width=2 * S)
+        d.pieslice(r(52, H - 120, L - 52, H - 10), 0, 180, fill=ARDOISE + (255,))
+    elif nom == "hotel_de_ville":                  # en U autour d'une cour, beffroi au centre
+        d.rectangle(r(20, 20, L - 20, H - 20), fill=ARDOISE + (255,))
+        d.rectangle(r(20, 90, L - 110, H - 90), fill=(170, 160, 140, 255))                                # la cour
+        d.rectangle(r(L - 80, H / 2 - 30, L - 20, H / 2 + 30), fill=PIERRE + (255,))
+        d.ellipse(r(L - 68, H / 2 - 18, L - 32, H / 2 + 18), fill=(200, 180, 100, 255))                    # beffroi
+    elif nom == "opera":                           # la grande verrière en demi-cylindre, noire
+        d.rectangle(r(10, 10, L - 10, H - 10), fill=PIERRE + (255,))
+        d.rounded_rectangle(r(26, 20, L - 26, H - 20), 60 * S, fill=(40, 42, 50, 255))
+        for k in range(1, 9):
+            y = 20 + k * (H - 40) / 9
+            d.line(r(30, y, L - 30, y), fill=(110, 115, 130, 255), width=2 * S)
+        d.line(r(L / 2, 24, L / 2, H - 24), fill=(140, 145, 160, 255), width=3 * S)
+    elif nom == "statue":                          # Louis XIV à cheval, sur son piédestal
+        d.rectangle(r(20, 30, L - 20, H - 30), fill=(205, 200, 190, 255), outline=(140, 135, 125, 255), width=3 * S)
+        d.ellipse(r(36, 52, L - 36, H - 52), fill=(60, 80, 60, 255))
+        d.ellipse(r(L / 2 - 10, 40, L / 2 + 10, 60), fill=(60, 80, 60, 255))
+    elif nom == "hotel_dieu":                      # longue façade sur le Rhône, et le Grand Dôme
+        toit_a_deux_pans(d, 20, 16, L - 20, H - 16, ARDOISE + (255,), horizontal=False)
+        for y in (120, H - 170):
+            d.rectangle(r(30, y, L - 30, y + 50), fill=(185, 175, 150, 255))                              # cours intérieures
+        c = H / 2
+        d.ellipse(r(L / 2 - 70, c - 70, L / 2 + 70, c + 70), fill=(120, 130, 140, 255), outline=(80, 85, 95, 255), width=3 * S)
+        d.ellipse(r(L / 2 - 20, c - 20, L / 2 + 20, c + 20), fill=(200, 190, 140, 255))                    # lanternon
+    elif nom in ("gare_perrache", "gare_part_dieu", "halle_tony_garnier"):
+        d.rectangle(r(8, 8, L - 8, H - 8), fill=(178, 176, 170, 255), outline=(120, 118, 112, 255), width=3 * S)
+        if nom == "halle_tony_garnier":            # verrières en bandes
+            for x in range(60, int(L) - 40, 70):
+                d.rectangle(r(x, 30, x + 30, H - 30), fill=VERRE + (255,), outline=(220, 225, 230, 255), width=S)
+        else:                                      # marquises au-dessus des quais
+            vertical = H > L
+            n = int((L if not vertical else H) // 90)
+            for k in range(1, n):
+                if vertical:
+                    d.rectangle(r(24, k * 90, L - 24, k * 90 + 26), fill=(205, 205, 200, 255))
+                else:
+                    d.rectangle(r(k * 90, 24, k * 90 + 26, H - 24), fill=(205, 205, 200, 255))
+            d.rectangle(r(L / 2 - 40 if vertical else 40, 40 if vertical else H / 2 - 40,
+                          L / 2 + 40 if vertical else 160, 160 if vertical else H / 2 + 40), fill=VERRE + (255,))
+    elif nom == "musee_confluences":               # le « cristal » de verre et le « nuage » d'acier
+        d.polygon(r(20, H - 40, 40, 120, 170, 60, 200, 190, 120, H - 30), fill=VERRE + (255,), outline=(230, 240, 250, 255))
+        d.polygon(r(140, 40, L - 40, 30, L - 10, 150, L - 60, H - 30, 220, H - 60, 170, 200),
+                  fill=(175, 182, 192, 255), outline=(120, 128, 140, 255))
+        for k in range(6):
+            d.line(r(170 + k * 30, 50, 150 + k * 40, H - 50), fill=(150, 158, 170, 255), width=S)
+    elif nom == "tour_part_dieu":                  # le « Crayon » : tour aux angles arrondis, sommet en pyramide
+        d.rounded_rectangle(r(12, 12, L - 12, H - 12), 40 * S, fill=(200, 140, 100, 255), outline=(150, 100, 70, 255), width=3 * S)
+        c = L / 2
+        for (a, b, coul) in (((24, 24), (L - 24, 24), (220, 90, 60, 255)), ((L - 24, 24), (L - 24, H - 24), (180, 60, 45, 255)),
+                             ((L - 24, H - 24), (24, H - 24), (160, 50, 40, 255)), ((24, H - 24), (24, 24), (230, 110, 70, 255))):
+            d.polygon(r(a[0], a[1], b[0], b[1], c, c), fill=coul)
+    elif nom == "incity":                          # tour de verre bleu sous une résille blanche
+        resille = toile(largeur * CASE, hauteur * CASE)
+        dr = ImageDraw.Draw(resille)
+        dr.rectangle(r(16, 16, L - 16, H - 16), fill=(70, 120, 170, 255))
+        for k in range(-6, 7):
+            dr.line(r(16 + k * 30, 16, 16 + k * 30 + (H - 32), H - 16), fill=(235, 240, 245, 255), width=2 * S)
+        masque = Image.new("L", resille.size, 0)
+        ImageDraw.Draw(masque).rectangle(r(16, 16, L - 16, H - 16), fill=255)    # on coupe ce qui dépasse
+        image.paste(resille, (0, 0), masque)
+        d.rectangle(r(16, 16, L - 16, H - 16), outline=(235, 240, 245, 255), width=4 * S)
+    elif nom == "stade_gerland":                   # tribunes ovales, pelouse, piste
+        d.ellipse(r(10, 10, L - 10, H - 10), fill=(150, 150, 158, 255))
+        d.ellipse(r(60, 60, L - 60, H - 60), fill=(190, 90, 70, 255))                                     # la piste
+        d.rectangle(r(130, 110, L - 130, H - 110), fill=(60, 150, 70, 255))                              # la pelouse
+        d.rectangle(r(130, 110, L - 130, H - 110), outline=(240, 240, 240, 255), width=2 * S)
+        d.line(r(L / 2, 110, L / 2, H - 110), fill=(240, 240, 240, 255), width=2 * S)
+        d.ellipse(r(L / 2 - 30, H / 2 - 30, L / 2 + 30, H / 2 + 30), outline=(240, 240, 240, 255), width=2 * S)
+    elif nom == "serres":                          # les grandes serres du parc de la Tête d'Or
+        d.rectangle(r(10, 30, L - 10, H - 30), fill=VERRE + (230,), outline=(240, 245, 250, 255), width=3 * S)
+        for x in range(30, int(L) - 10, 22):
+            d.line(r(x, 30, x, H - 30), fill=(240, 245, 250, 255), width=S)
+        d.ellipse(r(L / 2 - 60, 10, L / 2 + 60, H - 10), fill=(150, 200, 225, 240), outline=(240, 245, 250, 255), width=3 * S)
+    elif nom == "cite_internationale":             # longue rangée de bâtiments de brique, le long du Rhône
+        for k in range(10):
+            x = 20 + k * (L - 40) / 10
+            y = 20 + 30 * math.sin(k / 9 * math.pi)
+            d.rectangle(r(x, y, x + (L - 40) / 10 - 14, y + H - 90), fill=(178, 96, 66, 255), outline=(120, 60, 40, 255), width=2 * S)
+            d.rectangle(r(x + 10, y + 16, x + (L - 40) / 10 - 24, y + 40), fill=VERRE + (255,))
+    elif nom == "ece":                             # le campus ECE : toit blanc, lettres E C E
+        d.rectangle(r(10, 10, L - 10, H - 10), fill=(235, 238, 242, 255), outline=(30, 60, 110, 255), width=4 * S)
+        bleu = (30, 60, 110, 255)
+        for lettre, x0 in (("E", 50), ("C", 118), ("E", 224)):
+            if lettre == "E":
+                d.rectangle(r(x0, 50, x0 + 12, 142), fill=bleu)
+                for y in (50, 90, 130):
+                    d.rectangle(r(x0, y, x0 + 46, y + 12), fill=bleu)
+            else:
+                d.arc(r(x0, 50, x0 + 88, 142), 50, 310, fill=bleu, width=12 * S)
+    batiment = ombre_portee(image)
+    fond = reduire(sol)
+    fond.alpha_composite(batiment)
+    return fond
+
+
+MONUMENTS = [("basilique", 9, 6), ("tour_metallique", 3, 3), ("theatres", 10, 6), ("cathedrale", 4, 6), ("hotel_de_ville", 6, 5),
+             ("opera", 3, 4), ("statue", 2, 2), ("hotel_dieu", 3, 8), ("gare_perrache", 10, 4), ("musee_confluences", 7, 5),
+             ("gare_part_dieu", 6, 14), ("tour_part_dieu", 3, 3), ("incity", 3, 3), ("halle_tony_garnier", 14, 5),
+             ("stade_gerland", 11, 8), ("serres", 8, 3), ("cite_internationale", 26, 4), ("ece", 5, 3)]
 
 
 # ---------------------------------------------------------------- effets
@@ -365,7 +552,9 @@ if __name__ == "__main__":
         Image.alpha_composite(corps, tete).save(f"heros-{i}.png")
     for nom, image in tuiles().items():
         image.save(f"sol-{nom}.png")
-    palmier().save("palmier.png")
+    arbre().save("arbre.png")
+    for nom, largeur, hauteur in MONUMENTS:
+        monument(nom, largeur, hauteur).save(f"monument-{nom}.png")
     for nom in ("cabine", "garage", "receleur"):
         objet_sur_trottoir(nom).save(f"{nom}.png")
     for i in range(len(TOITS)):

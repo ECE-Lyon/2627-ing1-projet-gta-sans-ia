@@ -1,5 +1,5 @@
 /*
- * test_trafic.c — ÉTAPE 2 (bloc D) : la ville vivante.
+ * test_trafic.c — bloc D : la ville vivante.
  *
  * Bloc vérifié : D   (voir PROGRESSION.md)
  */
@@ -24,7 +24,7 @@ void testSensDeCirculation(void) {
     VERIFIER_EGAL_INT(voieDeLaCase(&carte, 1, 5), VOIE_EST);      /* rangée du bas */
     VERIFIER_EGAL_INT(voieDeLaCase(&carte, 5, 0), VOIE_SUD);      /* colonne de gauche d'une route verticale */
     VERIFIER_EGAL_INT(voieDeLaCase(&carte, 5, 1), VOIE_NORD);     /* colonne de droite */
-    VERIFIER_EGAL_INT(voieDeLaCase(&carte, 12, 12), VOIE_CARREFOUR);
+    VERIFIER_EGAL_INT(voieDeLaCase(&carte, 108, 121), VOIE_CARREFOUR);  /* un carrefour près du départ */
     VERIFIER_EGAL_INT(voieDeLaCase(&carte, 0, 0), VOIE_CARREFOUR); /* coin de la carte */
     VERIFIER_EGAL_INT(voieDeLaCase(&carte, 2, 5), VOIE_AUCUNE);    /* trottoir */
 }
@@ -33,10 +33,10 @@ void testVirageAGaucheSeulementDepuisLaBonneCase(void) {
     Carte carte;
 
     chargerCarte(&carte);
-    /* Venant de l'ouest sur la ligne 13, le carrefour occupe les colonnes 24 et 25. */
-    VERIFIER_EGAL_INT(sortieCorrecte(&carte, 13, 24, VOIE_NORD), 0);   /* trop tôt : on prendrait la voie SUD à contresens */
-    VERIFIER_EGAL_INT(sortieCorrecte(&carte, 13, 25, VOIE_NORD), 1);
-    VERIFIER_EGAL_INT(sortieCorrecte(&carte, 13, 24, VOIE_SUD), 1);    /* virage à droite immédiat */
+    /* Venant de l'ouest sur la ligne 109, le carrefour occupe les colonnes 121 et 122. */
+    VERIFIER_EGAL_INT(sortieCorrecte(&carte, 109, 121, VOIE_NORD), 0);   /* trop tôt : on prendrait la voie SUD à contresens */
+    VERIFIER_EGAL_INT(sortieCorrecte(&carte, 109, 122, VOIE_NORD), 1);
+    VERIFIER_EGAL_INT(sortieCorrecte(&carte, 109, 121, VOIE_SUD), 1);    /* virage à droite immédiat */
 }
 
 void testChoixTouJoursAutorise(void) {
@@ -46,8 +46,8 @@ void testChoixTouJoursAutorise(void) {
     chargerCarte(&carte);
     srand(42);
     for (i = 0; i < 200; i++) {
-        direction = choisirDirectionTrafic(&carte, 13, 24, VOIE_EST, 0);
-        VERIFIER(direction == VOIE_EST || direction == VOIE_SUD, "depuis (13, 24) vers l'est : tout droit ou à droite");
+        direction = choisirDirectionTrafic(&carte, 109, 121, VOIE_EST, 0);
+        VERIFIER(direction == VOIE_EST || direction == VOIE_SUD, "depuis (109, 121) vers l'est : tout droit ou à droite");
     }
 }
 
@@ -68,10 +68,38 @@ void testCycleDesFeux(void) {
     VERIFIER_EGAL_INT(deuxVerts, 0);   /* jamais vert dans les deux sens en même temps */
 }
 
+/* Partie 3 : s'arrêter au feu (carrefour des lignes 108-109 et des colonnes 121-122) */
+void testArretAuFeuRouge(void) {
+    Carte carte;
+
+    chargerCarte(&carte);
+    /* Venant de l'ouest sur la ligne 109 : le carrefour commence à la colonne 121. */
+    VERIFIER_EGAL_INT(doitSArreterAuFeu(&carte, 109, 120, VOIE_EST, 7 * IMAGES_PAR_SECONDE), 1);   /* rouge */
+    VERIFIER_EGAL_INT(doitSArreterAuFeu(&carte, 109, 120, VOIE_EST, 0), 0);                        /* vert */
+    VERIFIER_EGAL_INT(doitSArreterAuFeu(&carte, 109, 120, VOIE_EST, 5 * IMAGES_PAR_SECONDE), 1);   /* orange : on s'arrête aussi */
+}
+
+void testFeuDeLAutreAxe(void) {
+    Carte carte;
+
+    chargerCarte(&carte);
+    /* Venant du nord sur la colonne 121 : au même instant, l'axe vertical a la couleur inverse. */
+    VERIFIER_EGAL_INT(doitSArreterAuFeu(&carte, 107, 121, VOIE_SUD, 0), 1);
+    VERIFIER_EGAL_INT(doitSArreterAuFeu(&carte, 107, 121, VOIE_SUD, 7 * IMAGES_PAR_SECONDE), 0);
+}
+
+void testPasDArretHorsDuBord(void) {
+    Carte carte;
+
+    chargerCarte(&carte);
+    VERIFIER_EGAL_INT(doitSArreterAuFeu(&carte, 109, 121, VOIE_EST, 7 * IMAGES_PAR_SECONDE), 0);   /* déjà dans le carrefour */
+    VERIFIER_EGAL_INT(doitSArreterAuFeu(&carte, 109, 118, VOIE_EST, 7 * IMAGES_PAR_SECONDE), 0);   /* le carrefour est encore loin */
+}
+
 /* Partie 1 : apparition */
 void testApparitionSurUneVoie(void) {
     Partie partie;
-    int i, indice, voie;
+    int i, indice, voie, nbApparues = 0;
 
     srand(42);
     initialiserPartie(&partie);
@@ -80,12 +108,14 @@ void testApparitionSurUneVoie(void) {
         if (indice < 0) {
             continue;
         }
+        nbApparues++;
         voie = voieDeLaCase(&partie.carte, pixelVersCase(partie.vehicules[indice].y), pixelVersCase(partie.vehicules[indice].x));
         VERIFIER(voie >= VOIE_EST && voie <= VOIE_NORD, "une voiture apparaît sur une voie, pas dans un carrefour");
         VERIFIER_EGAL_INT(partie.vehicules[indice].direction, voie);
         VERIFIER(distance(partie.vehicules[indice].x, partie.vehicules[indice].y, partie.joueur.x, partie.joueur.y) >= 300,
                  "loin du héros");
     }
+    VERIFIER(nbApparues >= 5, "la plupart des essais doivent faire apparaître une voiture");
 }
 
 void testPasDeTraficSansPlace(void) {
@@ -258,11 +288,31 @@ void testObstacleDevant(void) {
     VERIFIER_EGAL_INT(obstacleDevant(&partie, 0), 0);
 }
 
+/* Partie 5 : disparaître quand on est trop loin */
+void testTropLoinDuHeros(void) {
+    float r = RAYON_VIE * TAILLE_CASE;
+
+    VERIFIER_EGAL_INT(tropLoinDuHeros(1000 + r + 10, 500, 1000, 500), 1);
+    VERIFIER_EGAL_INT(tropLoinDuHeros(1000 - r + 10, 500, 1000, 500), 0);
+    VERIFIER_EGAL_INT(tropLoinDuHeros(1000, 500, 1000, 500), 0);
+}
+
+void testTropLoinEnDiagonale(void) {
+    float r = RAYON_VIE * TAILLE_CASE;
+
+    /* Ni l'écart en x ni l'écart en y ne dépasse le rayon, mais la distance, elle, le dépasse. */
+    VERIFIER_EGAL_INT(tropLoinDuHeros(0.8f * r, 0.8f * r, 0, 0), 1);
+    VERIFIER_EGAL_INT(tropLoinDuHeros(0.6f * r, 0.6f * r, 0, 0), 0);
+}
+
 int main(void) {
     LANCER_TEST(testSensDeCirculation);
     LANCER_TEST(testVirageAGaucheSeulementDepuisLaBonneCase);
     LANCER_TEST(testChoixTouJoursAutorise);
     LANCER_TEST(testCycleDesFeux);
+    LANCER_TEST(testArretAuFeuRouge);
+    LANCER_TEST(testFeuDeLAutreAxe);
+    LANCER_TEST(testPasDArretHorsDuBord);
     LANCER_TEST(testApparitionSurUneVoie);
     LANCER_TEST(testPasDeTraficSansPlace);
     LANCER_TEST(testModelesDuTraficAuHasard);
@@ -271,5 +321,7 @@ int main(void) {
     LANCER_TEST(testUnPassantFuitLaVoitureDuHeros);
     LANCER_TEST(testFuiteContreUnMur);
     LANCER_TEST(testObstacleDevant);
+    LANCER_TEST(testTropLoinDuHeros);
+    LANCER_TEST(testTropLoinEnDiagonale);
     return BILAN_TESTS();
 }

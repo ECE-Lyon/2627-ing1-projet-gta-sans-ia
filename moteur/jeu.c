@@ -71,14 +71,13 @@ void initialiserJeu(Jeu *const pJeu) {
     verifier(pJeu->policeTitre != NULL && pJeu->policeMoyenne != NULL && pJeu->policeTexte != NULL
              && pJeu->policePetite != NULL, "charger les polices du dossier " DOSSIER_ASSETS "polices/");
 
-    fichier = chargerSprites(&pJeu->sprites);   /* les images de assets/images/ */
+    fichier = chargerSprites(&pJeu->sprites);   /* les images de assets/images/ (moteur/sprites.c) */
     if (fichier != NULL) {
         fprintf(stderr, "ERREUR : impossible de charger l'image %s.\n", fichier);
         exit(EXIT_FAILURE);
     }
-
-    pJeu->miniCarte = creerMiniCarte();   /* la carte ne change pas : on la dessine une fois pour toutes */
-    verifier(pJeu->miniCarte != NULL, "creer l'image de la mini-carte");
+    pJeu->miniCarte = creerPlan();   /* le plan de Lyon, pour la mini-carte */
+    verifier(pJeu->miniCarte != NULL, "creer le plan de la ville");
 
     pJeu->partie = NULL;   /* aucune partie pour l'instant */
     initialiserTableauScores(&pJeu->scores);
@@ -91,8 +90,8 @@ void libererMemoireJeu(Jeu *const pJeu) {
     al_destroy_font(pJeu->policeMoyenne);
     al_destroy_font(pJeu->policeTexte);
     al_destroy_font(pJeu->policePetite);
-    al_destroy_bitmap(pJeu->miniCarte);
     libererSprites(&pJeu->sprites);
+    al_destroy_bitmap(pJeu->miniCarte);
     al_destroy_timer(pJeu->timer);
     al_destroy_event_queue(pJeu->fifo);
     al_destroy_display(pJeu->fenetre);

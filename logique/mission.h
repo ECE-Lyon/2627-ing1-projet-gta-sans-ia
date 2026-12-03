@@ -1,5 +1,5 @@
 /*
- * mission.h — ÉTAPE 3 (bloc E) : les missions.
+ * mission.h — bloc E : les missions.
  *
  * Une cabine téléphonique sonne. Le héros décroche (il marche sur la cabine) et reçoit une mission :
  *   - MALLETTE : aller chercher une mallette à un point, puis la déposer à un autre ;
@@ -38,8 +38,12 @@ typedef struct {
     int compteurResultat;               /* durée d'affichage du résultat */
 } Mission;
 
+/* Partie 5 : choisit au hasard la cabine qui sonne : une case CASE_CABINE à moins de 45 cases du héros
+ * (en (herosX, herosY), en pixels), différente de la précédente si possible. Modifie ligneCabine et colonneCabine. */
+void choisirCabine(Mission *pMission, const Carte *pCarte, float herosX, float herosY);
+
 /* Prépare l'état « aucune mission » : choisit une cabine qui sonne. */
-void initialiserMission(Mission *pMission, const Carte *pCarte);
+void initialiserMission(Mission *pMission, const Carte *pCarte, float herosX, float herosY);
 
 /* Partie 1 : tire une nouvelle mission au hasard. Le héros est en (joueurX, joueurY). */
 void genererMission(Mission *pMission, const Carte *pCarte, float joueurX, float joueurY);
@@ -53,7 +57,7 @@ void penaliserChoc(Mission *pMission);
 /* Partie 3 : récompense finale d'une voiture livrée, selon ses dégâts (de 0 à DEGATS_MAX). */
 int recompenseVoiture(int recompense, int degats);
 
-/* Partie 4 : nombre de secondes restantes au chrono (arrondi au-dessus). */
+/* Partie 3 : nombre de secondes restantes au chrono (arrondi au-dessus). */
 int secondesRestantes(const Mission *pMission);
 
 #endif

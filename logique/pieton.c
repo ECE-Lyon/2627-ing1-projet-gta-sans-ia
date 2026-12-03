@@ -1,5 +1,5 @@
 /*
- * pieton.c — ÉTAPE 2 (bloc D) (partie 4) : les passants.
+ * pieton.c — bloc D, partie 4 : les passants.
  */
 #include <math.h>
 #include "partie.h"
@@ -18,8 +18,10 @@ int apparitionPieton(Partie *pPartie, float distanceMinHeros) {
         return -1;
     }
     for (essai = 0; essai < 50; essai++) {
-        if (!trouverCaseAuHasard(&pPartie->carte, CASE_TROTTOIR, &ligne, &colonne)) {
-            return -1;
+        caseAuHasardAutour(pixelVersCase(positionHerosY(pPartie)), pixelVersCase(positionHerosX(pPartie)), RAYON_APPARITION,
+                           &ligne, &colonne);
+        if (typeDeCase(&pPartie->carte, ligne, colonne) != CASE_TROTTOIR) {
+            continue;   /* les passants n'apparaissent que sur les trottoirs */
         }
         x = centreDeCase(colonne) + (float) hasardEntre(-16, 16);
         y = centreDeCase(ligne) + (float) hasardEntre(-16, 16);
@@ -94,8 +96,12 @@ void mettreAJourPietons(Partie *pPartie) {
         if (!pPieton->actif) {
             continue;
         }
-        nbPietons++;
         d = distance(herosX, herosY, pPieton->x, pPieton->y);
+        if (tropLoinDuHeros(pPieton->x, pPieton->y, herosX, herosY)) {
+            pPieton->actif = 0;   /* trop loin du héros : il disparaît (un autre apparaîtra plus près) */
+            continue;
+        }
+        nbPietons++;
 
         /* Bousculé par la voiture du héros : il voit des étoiles (dessin animé !), et un témoin appelle la police. */
         if (pVehicule != NULL && fabsf(pVehicule->vitesse) > 3.0f && distanceAuVehicule(pVehicule, pPieton->x, pPieton->y) < 12
@@ -130,7 +136,7 @@ void mettreAJourPietons(Partie *pPartie) {
                 break;
         }
     }
-    if (nbPietons < NB_PIETONS_VISES && pPartie->nbImages % IMAGES_PAR_SECONDE == 0) {
+    if (nbPietons < NB_PIETONS_VISES && pPartie->nbImages % (IMAGES_PAR_SECONDE / 4) == 0) {
         apparitionPieton(pPartie, 14 * TAILLE_CASE);
     }
 }

@@ -1,13 +1,16 @@
-# Questions de compréhension — bloc G : Le pistolet à peinture (étape 4)
+# Questions de compréhension — bloc G : Le pistolet à peinture (semaine 4)
 
 > Chaque membre répond **seul**, **avec ses mots**, aux 3 questions de **sa** partie, puis commite ce fichier **depuis son propre compte**. Une réponse recopiée ou générée ne vous aidera pas à l'oral : on vous posera ces questions, et d'autres.
 
-| Partie | Membre (prénom et login) | Niveau d'indice utilisé (0 à 3) |
-|---|---|---|
-| 1 — Tirer | | |
-| 2 — La boule vole | | |
-| 3 — Splash ! | | |
-| 4 — Repeindre | | |
+Le tableau garde la trace de qui a fait quoi : au bloc suivant, personne ne reprend le même type de partie, et ce n'est pas toujours la même personne qui fait deux parties.
+
+| Partie | Type | Membre (prénom et @login) | Deux parties dans ce bloc ? | Niveau d'indice utilisé (0 à 3) |
+|---|---|---|---|---|
+| 1 — Tirer | déplacements | | | |
+| 2 — La boule vole | déplacements | | | |
+| 3 — Splash ! | collisions | | | |
+| 4 — Repeindre | règles | | | |
+| 5 — Le garage de peinture | règles | | | |
 
 ## Partie 1 — Tirer
 
@@ -73,6 +76,23 @@ Réponse :
 
 
 **3. Une notion.** Pourquoi `(couleur + 1) % NB_COULEURS_VEHICULE` ne dépasse-t-il jamais le nombre de couleurs ? Que vaut-il pour la dernière couleur ?
+
+Réponse :
+
+
+## Partie 5 — Le garage de peinture
+
+**1. Votre partie.** Pourquoi le garage ne fait-il rien quand le héros n'a pas d'étoile ? Que perdrait le joueur sinon ?
+
+Réponse :
+
+
+**2. Décoder le code fourni.** Dans `mettreAJourPolice` (`logique/police.c`), à quel moment `verifierGaragePeinture` est-elle appelée ? Que se passe-t-il pour les voitures de police quand les étoiles tombent à 0 ?
+
+Réponse :
+
+
+**3. Une notion.** Que renvoie `vehiculeDuHeros` quand le héros est à pied ? Que se passerait-il si on écrivait `pHeros->x` sans tester ce cas ?
 
 Réponse :
 

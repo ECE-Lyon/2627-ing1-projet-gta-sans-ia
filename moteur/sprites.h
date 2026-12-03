@@ -8,6 +8,7 @@
 #define SPRITES_H
 
 #include <allegro5/allegro.h>
+#include "lieux.h"
 
 #define NB_TOITS             6
 #define NB_IMAGES_MARCHE     4
@@ -17,7 +18,9 @@ typedef struct {
     /* --- Le sol (cases de 64 x 64) --- */
     ALLEGRO_BITMAP *route, *trottoir, *herbe, *eau, *parking;
     ALLEGRO_BITMAP *tirets, *passage, *bordure, *ombreBord;     /* marquages, bordures de trottoir, ombres */
-    ALLEGRO_BITMAP *cabine, *garage, *receleur, *palmier;
+    ALLEGRO_BITMAP *place, *rail;                               /* sable rouge de Bellecour, voies ferrées */
+    ALLEGRO_BITMAP *cabine, *garage, *receleur, *arbre;
+    ALLEGRO_BITMAP *monuments[NB_MONUMENTS];                   /* dans l'ordre de moteur/lieux.c */
     ALLEGRO_BITMAP *toits[NB_TOITS];                           /* un toit couvre un bloc de 4 x 4 cases */
     /* --- Les véhicules --- */
     ALLEGRO_BITMAP *voitureTeinte[NB_MODELES_SPRITES];

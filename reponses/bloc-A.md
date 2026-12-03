@@ -1,13 +1,16 @@
-# Questions de compréhension — bloc A : La boîte à outils (étape 1)
+# Questions de compréhension — bloc A : La boîte à outils (semaine 1)
 
 > Chaque membre répond **seul**, **avec ses mots**, aux 3 questions de **sa** partie, puis commite ce fichier **depuis son propre compte**. Une réponse recopiée ou générée ne vous aidera pas à l'oral : on vous posera ces questions, et d'autres.
 
-| Partie | Membre (prénom et login) | Niveau d'indice utilisé (0 à 3) |
-|---|---|---|
-| 1 — Bornes et intervalles | | |
-| 2 — Pixels et cases | | |
-| 3 — Distances et rectangles | | |
-| 4 — Le hasard | | |
+Le tableau garde la trace de qui a fait quoi : au bloc suivant, personne ne reprend le même type de partie, et ce n'est pas toujours la même personne qui fait deux parties.
+
+| Partie | Type | Membre (prénom et @login) | Deux parties dans ce bloc ? | Niveau d'indice utilisé (0 à 3) |
+|---|---|---|---|---|
+| 1 — Bornes et intervalles | règles | | | |
+| 2 — Pixels et cases | déplacements | | | |
+| 3 — Distances et rectangles | collisions | | | |
+| 4 — Le hasard | hasard | | | |
+| 5 — Les angles | déplacements | | | |
 
 ## Partie 1 — Bornes et intervalles
 
@@ -73,6 +76,23 @@ Réponse :
 
 
 **3. Une notion.** Pourquoi les tests appellent-ils `srand(42)` et le jeu `srand(time(NULL))` ? Que se passerait-il si le jeu appelait `srand(time(NULL))` à chaque image ?
+
+Réponse :
+
+
+## Partie 5 — Les angles
+
+**1. Votre partie.** Que renvoie votre `differenceAngles(0, 7)` ? Vérifiez à la main que la direction obtenue est bien la même que 7 radians.
+
+Réponse :
+
+
+**2. Décoder le code fourni.** Dans `tournerJoueur` (`logique/joueur.c`), pourquoi appelle-t-on `differenceAngles(0, pJoueur->angle)` après avoir tourné ? Que deviendrait l'angle après 10 minutes à tourner en rond sans cette ligne ?
+
+Réponse :
+
+
+**3. Une notion.** Pourquoi `atan2f(dy, dx)` et pas `atanf(dy / dx)` ? Que donnerait `atanf` pour un point situé à gauche (dx négatif), et pour dx = 0 ?
 
 Réponse :
 

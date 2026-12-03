@@ -1,304 +1,418 @@
-# 🌴 Vice Circuit — projet C, version sans IA
+# 🌴 Vice Circuit — projet C en équipe, version sans IA (ING1 2026-2027)
 
-> **Prépa intégrée ECE, 1re année — Projet d'informatique en équipe (3 ou 4 étudiants)**
-> Un jeu en 2D vu du dessus, inspiré des premiers *GTA*, en C avec Allegro 5.
+![Vice Circuit](docs/images/vice-circuit.jpg)
 
-**Durée :** 4 étapes d'environ **10 h de travail par personne** chacune (≈ 40 h au total), **à votre rythme** entre deux dates fixées par votre enseignant : un **jalon de mi-parcours** et la **date finale**.
-**Livrable :** ce dépôt, avec toutes ses Pull Requests.
-**Évaluation :** soutenance d'équipe, notée **à 100 % sur votre compréhension** (voir [§ 9](#9-évaluation)).
-**Voie C — sans IA :** c'est ce dépôt. Les équipes des voies A et B font **le même jeu, les mêmes parties et le même oral**, avec Claude qui prépare le terrain à chaque issue. Ici, tout le terrain est déjà prêt : il ne manque que **votre code**.
+> **Un jeu en 2D vu du dessus, inspiré des premiers *GTA*, dans une grande ville qui ressemble à Lyon**, en C avec Allegro 5.
+> **Équipes de 3 à 5. Durée : 4 semaines, environ 10 h par personne et par semaine (40 h au maximum).**
+> **Évaluation : soutenance d'équipe, notée à 100 % sur votre compréhension** ([§ 9](#9-évaluation)).
 
----
+| À garder sous la main | |
+|---|---|
+| 📄 [Le sujet en PDF](docs/sujet.pdf) | ce README et toutes les annexes, à télécharger ou à imprimer |
+| 📘 [Guide Git](docs/guide-git.md) | travailler à plusieurs sur le même code |
+| 📝 [Guide Markdown](docs/guide-markdown.md) | mettre en forme un fichier `.md`, une issue, un commentaire |
+| 💡 [Les indices](docs/indices/) | 3 indices par partie, à ouvrir un par un |
+| 🏃 [SCRUM.md](SCRUM.md) | le suivi de l'équipe : rôles, réunions |
+| 📈 [PROGRESSION.md](PROGRESSION.md) | les blocs commencés (et donc testés sur GitHub) |
+| 🔤 [NOTIONS.md](NOTIONS.md) | les notions de C utilisées dans le projet |
+| ⚙️ [moteur/README.md](moteur/README.md) | la partie graphique, déjà écrite |
 
-## Sommaire
+![1. Le principe](docs/images/bandeaux/01-principe.jpg)
 
-0. [Le principe : la ville est en panne](#0-le-principe--la-ville-est-en-panne)
-1. [Le jeu](#1-le-jeu)
-2. [Ce que vous allez apprendre](#2-ce-que-vous-allez-apprendre)
-3. [Les règles : pas d'IA pour le code](#3-les-règles--pas-dia-pour-le-code)
-4. [Étape 1 : mise en route](#4-étape-1--mise-en-route)
-5. [Le cycle d'un bloc](#5-le-cycle-dun-bloc)
-6. [Les 28 parties à écrire](#6-les-28-parties-à-écrire)
-7. [Les étapes, le bloc libre et « aller plus loin »](#7-les-étapes-le-bloc-libre-et-aller-plus-loin)
-8. [Architecture du code et conventions](#8-architecture-du-code-et-conventions)
-9. [Évaluation](#9-évaluation)
-10. [Calendrier et livrables](#10-calendrier-et-livrables)
-11. [FAQ](#11-faq)
+## 1. Le principe
 
-**Les guides à garder sous la main :**
-- 📘 [Guide Git & GitHub](docs/guide-git.md) : branches, PR, revues, conflits, Actions.
-- 💡 [Indices](docs/indices/) : 3 niveaux d'indice pour chaque partie, à ouvrir un par un.
-- 🏃 [SCRUM.md](SCRUM.md) : le suivi de l'équipe. 📈 [PROGRESSION.md](PROGRESSION.md) : les blocs commencés.
-- 🔤 [NOTIONS.md](NOTIONS.md) : les notions de C utilisées dans le projet.
-- ⚙️ [moteur/README.md](moteur/README.md) : comment fonctionne la partie graphique.
+***Vice Circuit* est presque fini, mais la ville est en panne.** La fenêtre, les menus, les images, le plan de la ville, la caméra qui tourne, l'affichage à l'écran, la poursuite par la police… tout est écrit. Mais **35 parties** du code de la logique du jeu (59 fonctions) ont été vidées : à leur place, il reste un corps provisoire qui ne fait presque rien, et une **spécification** marquée `TODO(etudiant)`.
 
----
-
-## 0. Le principe : la ville est en panne
-
-*Vice Circuit* est presque fini : la fenêtre, les menus, les images, la carte de la ville, la boucle de jeu, l'affichage, la caméra qui tourne, la poursuite par la police… tout est écrit. Mais **28 parties** du code (une cinquantaine de fonctions) ont été vidées : à leur place, il reste un corps provisoire qui ne fait rien, et une **spécification** `TODO(etudiant)`.
-
-Lancez le jeu : la ville est **en panne**. L'écran est presque noir, rien ne bouge. Chaque bloc que vous terminez remet une partie de la ville en marche : la boîte à outils rallume la ville, le bloc B fait marcher le héros, le bloc C démarre les voitures, le bloc D anime les rues…
+Lancez le jeu : rien ne bouge. Chaque bloc que vous terminez remet une partie de la ville en marche : le bloc B fait marcher le héros, le bloc C démarre les voitures, le bloc D anime les rues…
 
 Pour chaque partie, vous avez :
-- une **spécification** au-dessus de la fonction (ce qu'elle reçoit, ce qu'elle renvoie, des exemples, des pistes) ;
-- des **tests automatiques** qui échouent tant que la partie n'est pas faite, et passent quand elle est juste ;
+- une **spécification**, au-dessus de la fonction : ce qu'elle reçoit, ce qu'elle renvoie, des exemples, des pistes ;
+- des **tests** (de petits programmes qui vérifient automatiquement vos fonctions) : ils échouent tant que la partie n'est pas faite et passent quand elle est juste ;
 - **3 indices gradués** dans [`docs/indices/`](docs/indices/), à n'ouvrir qu'en cas de blocage ;
 - **3 questions de compréhension** dans [`reponses/`](reponses/), auxquelles vous répondez par écrit.
 
----
+Le travail se fait sur GitHub, comme en entreprise : une **issue** (un ticket) pour organiser chaque bloc, des **branches** (des copies du code où l'on travaille sans toucher à `main`, la version qui marche), et des **Pull Requests** (**PR** : la demande d'intégrer une branche dans une autre, où un coéquipier relit le code avant qu'il entre).
 
-## 1. Le jeu
+### Les règles : pas d'IA pour le code
 
-Le héros, Volt, petit escroc au grand cœur, se promène dans *Vice Circuit*, une ville néon au bord de l'eau. Il « emprunte » des voitures, décroche les cabines téléphoniques qui sonnent pour obtenir des missions (récupérer une mallette, livrer une voiture au receleur) et sème la police, qu'il peut aveugler avec son pistolet à peinture.
+- ❌ **Aucune IA n'écrit, ne complète ni ne corrige le code du projet** : ni ChatGPT, ni Claude, ni Copilot, ni l'IA de CLion. **Désactivez l'IA de CLion** dès la semaine 1 ([§ 6, étape 4](#étape-4--couper-lia-de-clion-chacun)).
+- ✅ Vous pouvez utiliser une IA **comme un manuel**, pour une notion générale du cours (« qu'est-ce qu'un pointeur ? »), **sans jamais lui montrer le code du projet ni lui demander de code**. Déclarez-le dans la PR.
+- ✅ Vos aides, dans l'ordre : la spécification et les tests, puis les [indices](docs/indices/) niveau par niveau, puis un coéquipier, puis votre enseignant.
+- ❌ Personne ne code la partie d'un autre (aider, c'est poser des questions), et personne ne modifie les tests, le code fourni ni `.github/`.
+- Chaque ligne a un auteur, que Git retrouve (`git blame`) : à l'oral, on vous interroge d'abord sur les vôtres.
 
-La ville est vue du dessus et **la caméra tourne avec le héros** : il (ou sa voiture) regarde toujours vers le haut de l'écran, c'est la ville qui tourne.
+> [!NOTE]
+> Pourquoi ? Parce que l'oral porte à 100 % sur votre compréhension : une ligne que vous n'avez pas écrite est une ligne que vous ne saurez pas expliquer. Il existe une version de ce projet où Claude sert de tuteur ; votre enseignant vous dit laquelle suivre.
+
+![2. Le jeu](docs/images/bandeaux/02-jeu.jpg)
+
+## 2. Le jeu
+
+Volt, petit escroc au grand cœur, sort du **campus ECE** et parcourt *Vice Circuit*, une ville qui ressemble beaucoup à Lyon : la Presqu'île et Bellecour, le Vieux Lyon et Fourvière, la Croix-Rousse, la Part-Dieu, la Tête d'Or, Confluence… Il « emprunte » des voitures, décroche les cabines téléphoniques qui sonnent pour obtenir des missions (récupérer une mallette, livrer une voiture au receleur), et sème la police à coups de pistolet à peinture.
+
+**La caméra tourne avec le héros** : il (ou sa voiture) regarde toujours vers le haut de l'écran, c'est la ville qui tourne. Par-dessus, l'**affichage à l'écran** (le **HUD**, de l'anglais *head-up display*, comme les instruments projetés sur le pare-brise d'un avion) ne tourne pas : il donne le temps, l'argent, les étoiles, le quartier et une mini-carte.
 
 | Touche | Action |
 |---|---|
-| ↑ / ↓ | À pied : avancer / reculer. En voiture : accélérer / freiner, puis reculer |
-| ← / → | Tourner |
-| E | Monter dans le véhicule le plus proche / en descendre |
-| F | Pistolet à peinture |
-| Espace | Pause — Échap : menu |
+| ↑ / ↓ | avancer / reculer (en voiture : accélérer / freiner, puis reculer) |
+| ← / → | tourner |
+| E | monter dans un véhicule, en descendre |
+| F | pistolet à peinture |
+| Espace | pause et plan de la ville — Échap : menu |
 
-### Le cadre
+**Le cadre.** Ton de dessin animé : personne n'est blessé (un passant touché est éclaboussé ou voit des étoiles, une voiture de police aveuglée par la peinture zigzague). Ni arme réaliste, ni sang, ni drogue, ni alcool, ni moquerie visant un groupe, ni nom ou logo d'un autre jeu, film ou marque. En cas de doute, demandez à votre enseignant.
 
-Le ton est celui d'un **dessin animé** : personne n'est blessé. Un passant touché est éclaboussé ou voit des étoiles, une voiture de police aveuglée par la peinture zigzague. Ni arme réaliste, ni sang, ni drogue, ni alcool, ni contenu sexuel, ni moquerie visant un groupe ; aucun nom, logo ou image d'un autre jeu, film ou marque (les clins d'œil parodiques comme *Vice Circuit* sont permis).
+![3. Votre univers](docs/images/bandeaux/03-univers.jpg)
 
-### Votre touche
+## 3. Votre univers
 
-Vous pouvez personnaliser l'univers (voir [`UNIVERS.md`](UNIVERS.md)) : le nom du jeu (`logique/parametres.h`), les messages (ils sont dans le code que **vous** écrivez), et même les images du dossier [`assets/images/`](assets/images/LISEZMOI.md). Les mécaniques et les spécifications, elles, restent celles du projet.
+Par défaut, votre jeu est *Vice Circuit*, avec Volt et sa police cartoon. Vous pouvez le garder tel quel : c'est le plus rapide. Vous pouvez aussi lui donner **votre** touche : c'est plus motivant, et à l'oral vous expliquerez vos choix.
 
----
+**La règle : la mécanique et le plan sont imposés, l'habillage est libre.** Les spécifications et les tests sont les mêmes pour toutes les équipes, et les tests s'appuient sur le plan de Lyon : on ne change donc ni les règles du jeu, ni la ville. En revanche, vous pouvez changer :
 
-## 2. Ce que vous allez apprendre
-
-| Domaine | Contenu |
+| | Comment |
 |---|---|
-| **Le langage C** | Structures, pointeurs, tableaux (1D et 2D), `switch`, `enum`, chaînes, hasard, `math.h`, programmation multi-fichier. Voir [NOTIONS.md](NOTIONS.md). |
-| **Lire du code** | Comprendre un projet de 4 000 lignes écrit par d'autres, retrouver où une fonction est appelée, respecter une spécification. C'est ce que font tous les jours les développeurs. |
-| **Tester** | Lire des tests, comprendre pourquoi ils échouent, tester une fonction seule. |
-| **Git et GitHub** | Branches, commits, Pull Requests, revues de code, conflits, GitHub Actions, tags et releases. |
-| **Gestion de projet** | Scrum allégé : un sprint par bloc, tableau de suivi, rôles tournants, rétrospectives. |
+| **Le nom du jeu et son slogan** | `NOM_DU_JEU` et `SLOGAN_DU_JEU`, dans `logique/parametres.h` |
+| **Les textes** | les messages et la consigne du HUD sont dans le code que **vous** écrivez (par exemple au bloc E) : écrivez-les dans votre univers |
+| **Les noms des lieux** | les quartiers et les monuments affichés sont dans `moteur/lieux.c` : vous pouvez les renommer (sans toucher aux numéros de lignes et de colonnes) |
+| **Les images** | remplacez des fichiers de `assets/images/` en gardant le même nom et la même taille ([détails](assets/images/LISEZMOI.md)) |
 
----
+**Comment faire :** en semaine 1, discutez-en un quart d'heure et remplissez [`UNIVERS.md`](UNIVERS.md), une ligne par choix. Ouvrez une PR et ajoutez votre enseignant comme relecteur (*Reviewers*, colonne de droite de la PR) : il valide votre univers.
 
-## 3. Les règles : pas d'IA pour le code
+> [!WARNING]
+> **Décidez tôt, et gardez du temps pour le code.** L'oral porte sur le code, pas sur les images.
 
-1. **Aucune IA ne génère, complète ni corrige le code du projet** : ni ChatGPT, ni Claude, ni Copilot, ni l'assistant IA de CLion. **Désactivez la complétion par IA dans CLion** (*Settings → Plugins* : désactivez *AI Assistant* et *Full Line Code Completion* s'ils sont présents).
-2. Vous pouvez utiliser une IA **comme un manuel**, pour une notion générale du cours (« qu'est-ce qu'un pointeur ? »), **sans jamais lui montrer le code du projet ni lui demander de code**. Déclarez-le dans la PR.
-3. Vos sources d'aide, dans l'ordre : la spécification et les tests → les [indices](docs/indices/) niveau par niveau → un coéquipier → votre enseignant.
-4. Chacun écrit **sa** partie, **depuis son propre compte GitHub**. Aider un coéquipier, c'est lui poser des questions, pas écrire à sa place.
-5. Ne modifiez pas les tests, `.github/`, ni les fonctions fournies (sauf autorisation de l'enseignant pour « aller plus loin »).
+![4. Ce que vous allez apprendre](docs/images/bandeaux/04-apprendre.jpg)
 
-> 💡 Pourquoi ? Parce que l'oral porte à 100 % sur votre compréhension. Une ligne que vous n'avez pas écrite est une ligne que vous ne saurez pas expliquer.
+## 4. Ce que vous allez apprendre
 
----
+| | |
+|---|---|
+| **Le C** | écrire des **fonctions** (paramètres, valeur de retour, pointeurs en paramètre) ; structures, tableaux 1D et 2D ; **chaînes de caractères** (textes du HUD, `snprintf`) ; `switch`, `enum`, le hasard, `math.h` ; un programme en plusieurs fichiers |
+| **Lire et tester du code** | comprendre un projet de 4 500 lignes écrit par d'autres, retrouver où une fonction est appelée, respecter une spécification, lire un test et comprendre pourquoi il échoue |
+| **Git et GitHub** | branches, commits, PR, relectures, conflits (deux personnes ont modifié les mêmes lignes), GitHub Actions (les tests que GitHub lance tout seul), tags |
+| **Le travail en équipe** | Scrum allégé (une méthode où l'on avance par petites étapes) : planning, rôles tournants, revue, rétrospective (ce qui a marché, ce qui a coincé) |
 
-## 4. Étape 1 : mise en route
+![5. Les 4 semaines](docs/images/bandeaux/05-semaines.jpg)
 
-### 4.1 Le dépôt de l'équipe
+## 5. Les 4 semaines
 
-1. Sur la page de ce dépôt modèle, cliquez sur **Use this template → Create a new repository**.
-   - Propriétaire : `ECE-Lyon` ; nom : `2627-ing1-gta-equipe-XX` (XX = numéro de votre équipe) ; visibilité : **Private**.
-2. *Settings → Collaborators and teams* : ajoutez tous les membres de l'équipe et votre enseignant.
-3. Chacun clone le dépôt dans CLion (*File → New → Project from Version Control*).
-   - **Au premier chargement, CMake télécharge et compile Allegro** : il faut Internet, et cela prend quelques minutes.
-4. **Chacun lance le jeu** : configuration **`viceCircuit`**, puis ▶. Le menu s'affiche ; tapez `1` : la ville est en panne, c'est normal.
-5. Lancez la configuration **`test_carte`** : ces tests portent sur du code fourni, ils passent déjà. Lancez ensuite **`test_outils`** : ils échouent, c'est votre premier travail.
-6. Lisez `main.c`, `logique/partie.c` (surtout `mettreAJourPartie`) et [`moteur/README.md`](moteur/README.md).
+| Semaine | Blocs | À la fin, dans le jeu |
+|---|---|---|
+| **1** | mise en route (≈ 3 h) · **A** la boîte à outils · **B** le héros à pied | le héros marche dans la ville, la caméra tourne avec lui |
+| **2** | **C** en voiture ! · **D** une ville vivante | on conduit ; trafic, feux et passants — 🚩 **jalon : tag `v0.5`** (une étiquette posée sur une version du code) |
+| **3** | **E** les missions · **F** recherché ! | cabines, missions, chrono ; étoiles, police, scores |
+| **4** | **G** le pistolet à peinture · préparation de l'oral | 🏁 **date finale : tag `v1.0`** et Release (la version publiée sur GitHub) |
 
-### 4.2 Protéger `main`
+Un **bloc** = une fonctionnalité = une issue = **une partie par membre**, de 2 à 3 h. Une semaine, c'est donc deux parties, leurs questions, deux relectures et deux courtes réunions. Le jalon et la date finale sont fixés par votre enseignant ; entre les deux, vous pouvez aller plus vite.
 
-Dans *Settings → Rules → Rulesets*, créez une règle pour `main` :
-- ☑️ *Require a pull request before merging*, avec **1 approbation** ;
-- ☑️ *Require status checks to pass* : ajoutez le check **`tests`** ;
-- ☑️ *Block force pushes*.
+> [!TIP]
+> Fini en avance ? Inventez un bloc « aller plus loin » ([§ 8](#aller-plus-loin)).
 
-### 4.3 Premier conflit (exercice obligatoire)
+![6. Semaine 1 : la mise en route](docs/images/bandeaux/06-mise-en-route.jpg)
 
-1. **Chaque membre** crée une branche `prenom/equipe` et ajoute **sa ligne** dans [`EQUIPE.md`](EQUIPE.md).
-2. Chacun ouvre une PR, relue et approuvée par un coéquipier.
-3. La première PR se merge ; **les suivantes sont en conflit**. C'est voulu : résolvez-les (voir le [guide Git, § 6](docs/guide-git.md#6-résoudre-un-conflit)).
+## 6. Semaine 1 : la mise en route
 
-### 4.4 L'organisation
+> [!IMPORTANT]
+> Comptez environ 3 h. Faites ces étapes **dans l'ordre et ensemble** (dans la même salle ou en appel vidéo). Les étapes 1 et 2 sont faites par **un seul membre** pendant que les autres regardent : tout le monde doit comprendre comment le dépôt est réglé.
 
-- Créez le tableau de suivi (*Projects → New project → Board*) : colonnes *À faire*, *En cours*, *En revue*, *Terminé*.
-- Remplissez la rotation des rôles dans [`SCRUM.md`](SCRUM.md), et le tableau de répartition des parties (§ 6).
-- Si vous changez l'univers, remplissez [`UNIVERS.md`](UNIVERS.md) et faites-le valider par votre enseignant (PR avec l'enseignant en *reviewer*).
+### Étape 1 — Créer le dépôt de l'équipe (un membre)
 
-Ensuite : **bloc A**, puis **bloc B** (§ 5). L'étape 1 est terminée quand les blocs A et B sont dans `main`.
+Un **dépôt** (*repository*) est le projet sur GitHub : le code et tout son historique. Celui-ci est un **modèle** : vous allez en faire une copie pour votre équipe.
 
----
+1. En haut de cette page, cliquez sur le bouton vert **Use this template** → **Create a new repository**.
+2. *Owner* : `ECE-Lyon` (s'il n'est pas proposé, demandez à votre enseignant de vous ajouter à l'organisation). *Repository name* : `2627-ing1-gta-equipe-XX`, avec votre numéro d'équipe. Choisissez **Private**. Laissez *Include all branches* décoché. Cliquez sur **Create repository**.
+3. Dans votre nouveau dépôt : onglet **Settings** → **Collaborators and teams** → **Add people**. Ajoutez chaque membre avec le rôle **Write**, et votre enseignant avec le rôle **Admin**. Chacun accepte l'invitation reçue par e-mail.
+4. Envoyez le lien du dépôt à votre enseignant.
 
-## 5. Le cycle d'un bloc
+### Étape 2 — Protéger la branche `main` (un membre)
 
-Un bloc = 4 parties = un sprint. Comptez **3 à 5 h par personne** pour sa partie, ses questions et les relectures.
+Une **branche** est une ligne de travail parallèle. `main` est la branche principale : elle doit toujours contenir un jeu qui compile et dont les tests passent. Chacun travaillera donc sur **sa propre branche**, puis demandera à l'intégrer par une **Pull Request** (PR), qu'un coéquipier relira. Une **ruleset** (un ensemble de règles) oblige tout le monde à passer par ce circuit, même par erreur.
 
-```mermaid
-flowchart LR
-    P["Planning<br/>(issue du bloc)"] --> B["branche bloc-X<br/>+ PROGRESSION.md"]
-    B --> C1["chacun : sa branche,<br/>sa partie, ses questions"]
-    C1 --> R["PR vers bloc-X,<br/>relue par un coéquipier"]
-    R --> F["PR bloc-X → main<br/>tests verts"]
-    F --> RR["Revue + rétro<br/>(SCRUM.md)"]
-```
+1. Onglet **Settings** → dans le menu de gauche, **Rulesets** → **Rulesets** → **New ruleset** → **New branch ruleset**.
+2. *Ruleset name* : `Protéger main`. *Enforcement status* : **Active**.
+3. *Bypass list* : laissez-la vide (personne ne peut contourner les règles).
+4. *Target branches* : **Add target** → **Include default branch** (la branche par défaut, c'est `main`).
+5. Dans *Branch rules*, cochez (ou laissez cochées) :
+   - **Restrict deletions** : personne ne peut supprimer `main` ;
+   - **Require a pull request before merging** : on ne modifie `main` que par une PR. Dans les options qui apparaissent, mettez *Required approvals* à **1** : un coéquipier doit approuver (on ne peut pas approuver sa propre PR) ;
+   - **Require status checks to pass** : une PR ne peut être fusionnée que si les tests passent. Cliquez sur **Add checks**, tapez `tests` et choisissez-le, en laissant *Any source* à droite ;
+   - **Block force pushes** : personne ne peut réécrire l'historique de `main`.
+6. Tout en bas : **Create**.
 
-1. **Planning (30 min).** Ouvrez une issue avec le modèle « Planning d'un bloc » : qui fait quelle partie (§ 6), date de fin visée. Lisez ensemble les spécifications du bloc.
-2. **La branche du bloc.** Le Scrum Master crée la branche `bloc-X` depuis `main`, ajoute la lettre du bloc dans [`PROGRESSION.md`](PROGRESSION.md) (les tests du bloc sont alors vérifiés sur GitHub) et la pousse.
-3. **Chacun sa partie**, sur sa branche `prenom/bloc-X` créée depuis `bloc-X` :
-   - cherchez `TODO(etudiant) — Bloc X — Partie N` (`Ctrl+Shift+F` dans CLion) ; lisez la spécification **et les tests** ;
-   - écrivez votre code ; lancez le fichier de tests du bloc (configuration `test_...` dans CLion) ;
-   - bloqué ? ouvrez les [indices](docs/indices/) **un par un** ;
+### Étape 3 — Récupérer le projet dans CLion (chacun)
+
+1. Sur la page du dépôt, bouton vert **Code** → copiez l'adresse **HTTPS**.
+2. Dans CLion : **File → New → Project from Version Control**, collez l'adresse, puis **Clone**. Si CLion le demande, connectez-vous à GitHub (*Log In via GitHub*).
+3. Au premier chargement, CMake (l'outil qui prépare la compilation) télécharge et compile Allegro : quelques minutes, avec Internet.
+4. En haut de la fenêtre, choisissez **`viceCircuit`** dans la liste déroulante et cliquez sur ▶ : le menu s'affiche, mais la partie ne bouge pas, c'est normal. Choisissez ensuite **`test_carte`** et lancez-le : ces tests portent sur du code fourni, ils passent déjà. Lancez enfin **`test_outils`** : ils échouent, c'est votre premier travail.
+5. Lisez `main.c`, la fonction `mettreAJourPartie` de `logique/partie.c` et [`moteur/README.md`](moteur/README.md) : c'est là que tout se joue, image après image.
+
+### Étape 4 — Couper l'IA de CLion (chacun)
+
+1. *Settings* (`Ctrl+Alt+S` ; sur Mac `⌘ ,`) → *Plugins* → onglet *Installed* : décochez **AI Assistant**, **Junie** et **Full Line Code Completion** (et *GitHub Copilot* ou tout autre plugin d'IA, si vous en avez installé un), puis redémarrez CLion.
+2. Vérifiez : dans *Settings*, tapez `inline` dans la recherche (*Editor → General → Code Completion → Inline*, ou *Inline Completion* dans les versions plus anciennes) : aucune complétion par modèle de langage ne doit être cochée. En tapant du code, plus aucune suggestion grise ne doit apparaître en fin de ligne.
+3. Le fichier vide `.noai`, à la racine du dépôt, coupe aussi l'AI Assistant de JetBrains pour ce projet : ne le supprimez pas.
+
+### Étape 5 — Votre première branche, votre première PR, votre premier conflit (chacun)
+
+Chacun ajoute sa ligne dans [`EQUIPE.md`](EQUIPE.md), sur sa propre branche. Tout le monde écrit au même endroit (la fin du tableau) : Git ne saura pas quelle ligne mettre en premier. C'est un **conflit**, et il est voulu : vous apprenez à le résoudre maintenant, sur un fichier sans risque.
+
+1. Dans CLion, cliquez sur le nom de la branche, en haut à gauche de la fenêtre (`main`) → **New Branch…** → nommez-la `prenom/equipe` (votre prénom, sans accent ni espace) → **Create**. Vous êtes maintenant sur votre branche : `main` n'est pas modifiée.
+2. Ouvrez `EQUIPE.md` et ajoutez votre ligne au tableau : prénom, nom, login GitHub exact, et les 2 types de parties que vous aimeriez coder (déplacements, collisions, hasard, règles du jeu, affichage). Ce fichier est écrit en **[Markdown](docs/guide-markdown.md)**, un format de texte simple que GitHub met en forme.
+
+   <details>
+   <summary>Comment écrire une ligne dans un tableau Markdown ?</summary>
+
+   - chaque ligne du tableau est une ligne du fichier, qui commence et finit par une barre verticale `|` (`Alt Gr + 6` sous Windows, `⌥ + ⇧ + L` sur Mac) ;
+   - les cases sont séparées par des `|`, et il en faut autant que dans la ligne des titres (ici 4) ;
+   - la ligne `|---|---|---|---|` sépare les titres du contenu : ne la touchez pas ;
+   - ajoutez votre ligne **juste sous la dernière ligne du tableau**, sans ligne vide entre les deux (une ligne vide coupe le tableau).
+
+   ```
+   | Prénom | Nom | Login GitHub | Ce que j'aimerais coder |
+   |---|---|---|---|
+   | Toto | Tata | ttata | déplacements, hasard |
+   ```
+   Pour voir le résultat, cliquez sur l'icône d'aperçu en haut à droite de l'éditeur de CLion (*Preview*).
+
+   </details>
+
+3. `Ctrl+K` (sur Mac `⌘ K`) : cochez `EQUIPE.md`, écrivez un message (« Ajout de Toto dans EQUIPE.md »), puis **Commit and Push…** → **Push**.
+4. Sur GitHub, un bandeau jaune propose **Compare & pull request** : cliquez dessus. Vérifiez *base : `main`* ← *compare : `prenom/equipe`*. Remplissez ensuite le formulaire :
+   - **le titre** : ce que fait la PR, par exemple « Ajout de Toto dans EQUIPE.md » ;
+   - **la description** : GitHub la pré-remplit avec le **modèle de PR** du dépôt (bloc et partie, vérifications, aide utilisée). C'est ce modèle que vous remplirez **pour chaque partie**, à chaque bloc. Pour cette petite PR, il ne sert pas : **effacez-le entièrement** et écrivez une phrase, par exemple « J'ajoute ma ligne dans le tableau de l'équipe. » ;
+   - cliquez sur **Create pull request**.
+5. Un coéquipier ouvre la PR → onglet **Files changed**, vérifie le code proposé, puis, si tout est bon, valide avec le bouton vert **Submit review**. Cette **relecture** est la dernière vérification avant que le changement n'entre dans `main`, la version que toute l'équipe utilise : un deuxième regard repère les erreurs que l'auteur ne voit plus, et chacun connaît ainsi le code des autres (c'est aussi ce qu'on vous demandera à l'oral). C'est pour cela que `main` est protégée : sans l'accord d'un coéquipier, impossible de fusionner. Quand les tests sont verts (✅ en bas de la PR), cliquez sur **Merge pull request** → **Confirm merge**, puis **Delete branch**.
+6. Les PR suivantes affichent *This branch has conflicts* : résolvez-les ensemble, en suivant le [guide Git, § 5](docs/guide-git.md#5-résoudre-un-conflit).
+7. Quand toutes les lignes sont dans `main`, chacun revient sur `main` (nom de la branche → `main` → **Checkout**) et la met à jour (`Ctrl+T`, sur Mac `⌘ T`).
+
+### Étape 6 — S'organiser : Scrum et le tableau de suivi (toute l'équipe, 30 min)
+
+**Scrum** est une façon de travailler en équipe, très utilisée en entreprise. On découpe le projet en petits morceaux (ici, les blocs) et, pour chacun, on fait deux courtes réunions :
+- au début, le **planning** : on lit le bloc et les spécifications, on répartit les parties, on ouvre l'issue du bloc ;
+- à la fin, la **revue** (on montre ce qui marche à l'écran, chacun explique sa partie aux autres), puis la **rétrospective** (ce qui a marché, ce qui a coincé, ce qu'on change pour le bloc suivant).
+
+À chaque bloc, chacun prendra aussi un **rôle** : Scrum Master, rédacteur, intégrateur ou testeur (voir [`SCRUM.md`](SCRUM.md)). Les rôles changeront d'un bloc à l'autre.
+
+1. **Les rôles** : remplissez **tout** le tableau des rôles de [`SCRUM.md`](SCRUM.md), du bloc A au bloc G : pour chaque bloc, qui sera Scrum Master, rédacteur, intégrateur et testeur. Faites tourner les rôles pour que chacun les occupe tous au moins une fois. Vous pourrez ajuster le tableau en cours de route (une absence, un échange). Pour enregistrer ce changement dans `main`, procédez comme à l'étape 5 : une nouvelle branche, un commit, une PR relue par un coéquipier.
+2. **Le tableau de suivi** : c'est un tableau à colonnes où chaque carte est une tâche, que l'on fait glisser de colonne en colonne au fil du travail. D'un coup d'œil, tout le monde voit qui fait quoi et ce qui bloque.
+   - Sur la page du dépôt : onglet **Projects** → **New project** → modèle **Board** → nommez-le `Équipe XX` → **Create project**.
+   - Les colonnes s'appellent *Todo*, *In Progress* et *Done*. Renommez-les si vous voulez (menu **…** en haut d'une colonne) et ajoutez une colonne *En relecture* (bouton **+** à droite des colonnes).
+   - Ensuite, à chaque bloc, vous ajouterez l'issue au tableau (dans l'issue, colonne de droite : **Projects** → votre tableau), puis une carte par partie : **+ Add item** en bas de *Todo*, « Bloc A - partie 2 - Toto », Entrée. Vous ouvrirez la carte pour l'assigner à la bonne personne (*Assignees*).
+   - Chacun déplacera ses cartes quand il commencera sa partie, quand il demandera une relecture et quand elle sera fusionnée. Le Scrum Master jettera un œil au tableau à chaque réunion.
+
+### Étape 7 — Choisir votre univers (toute l'équipe, facultatif)
+
+Gardez *Vice Circuit*, ou remplissez [`UNIVERS.md`](UNIVERS.md) et faites-le valider par votre enseignant ([§ 3](#3-votre-univers)).
+
+### Étape 8 — Lancer le bloc A
+
+Faites la réunion de planning du bloc A, puis suivez le [§ 7](#7-un-bloc-pas-à-pas).
+
+![7. Un bloc, pas à pas](docs/images/bandeaux/07-bloc.jpg)
+
+## 7. Un bloc, pas à pas
+
+1. **Planning (20 min)** : lisez ensemble les 5 parties du bloc dans le backlog ([§ 8](#8-le-backlog)) et leurs spécifications dans le code (`Ctrl+Shift+F`, cherchez `Bloc X`). Répartissez les parties, puis le rédacteur ouvre une issue avec le modèle **« Planning d'un bloc »** (onglet *Issues* → **New issue**) : qui fait quelle partie, avec son `@login`.
+2. **La branche du bloc** : le rédacteur crée la branche `bloc-X` depuis `main`, ajoute la lettre du bloc dans [`PROGRESSION.md`](PROGRESSION.md) (à partir de là, GitHub lance les tests de ce bloc) et la pousse.
+3. **Chacun sa partie**, sur sa branche `prenom/bloc-X`, créée depuis `bloc-X` ([guide Git, § 6](docs/guide-git.md#6-à-plusieurs-sur-un-bloc)) :
+   - cherchez `TODO(etudiant) — Bloc X — Partie N` (`Ctrl+Shift+F`) ; lisez la spécification **et les tests** ;
+   - écrivez votre code et effacez les lignes `(void) …;` du corps provisoire ; lancez les tests du bloc (configuration `test_…` dans CLion) ;
+   - bloqué ? ouvrez les [indices](docs/indices/) **un par un**, puis demandez à un coéquipier ;
    - répondez à vos 3 questions dans `reponses/bloc-X.md`.
-4. **PR vers `bloc-X`**, relue par un coéquipier (il pose des questions, il ne corrige pas à votre place). Ses tests peuvent être rouges tant que les autres parties manquent.
-5. **PR finale `bloc-X` → `main`** quand les 4 parties sont intégrées : les tests doivent être **verts**.
-6. **Revue + rétro (30 min).** Lancez le jeu, constatez ce qui remarche ; chacun explique sa partie aux autres ; notez la rétrospective dans `SCRUM.md`.
+4. **PR vers `bloc-X`** : ouvrez-la **en brouillon** (*Create draft pull request*) dès le début, avec **base : `bloc-X`** (et non `main` !). Quand votre partie est finie, cliquez sur **Ready for review** en bas de la PR : un coéquipier relit (il pose des questions, il ne corrige pas à votre place) et approuve, puis vous fusionnez. Les tests peuvent être rouges tant que les autres parties manquent.
+5. **PR finale `bloc-X` → `main`**, ouverte par l'intégrateur quand toutes les parties sont dans `bloc-X` : les tests doivent être **verts**, et un coéquipier approuve.
+6. **Revue et rétrospective (20 min)** : lancez le jeu, constatez ce qui remarche ; chacun explique sa partie aux autres ; notez ce qui a coincé dans `SCRUM.md`.
 
-> ✅ **Un bloc est terminé quand** la PR finale est mergée, les tests sont verts, chaque membre a répondu à ses questions et le jeu se lance.
+> [!NOTE]
+> **Un bloc est terminé quand** la PR finale est fusionnée, les tests sont verts, chacun a répondu à ses questions et le jeu se lance.
 
----
+![8. Le backlog](docs/images/bandeaux/08-backlog.jpg)
 
-## 6. Les 28 parties à écrire
+## 8. Le backlog
+
+Le *backlog*, c'est la liste des fonctionnalités à réaliser. Chaque bloc a **5 parties**, de difficulté comparable, chacune décrite par sa spécification dans le code.
+
+**Répartissez-les en équipe, en en discutant** pendant la réunion de planning. Deux règles :
+- **personne ne fait deux fois de suite le même type de partie** (déplacements, collisions, hasard, règles du jeu, affichage : voir le tableau ci-dessous) ;
+- **à 3 ou 4, certains font deux parties du bloc** : notez-le dans l'issue (« parties 1 et 5 : @alice-m »), et **ce n'est pas toujours la même personne** qui en fait deux. Le tableau en tête de `reponses/bloc-X.md` garde la trace de qui a fait quoi.
+
+**A — La boîte à outils** *(semaine 1)* : des fonctions dont tous les blocs suivants ont besoin.
+
+| 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|
+| borner une valeur ; tester un intervalle | passer des pixels aux cases, et inversement | distance ; rectangles qui se chevauchent | entier au hasard ; pourcentage de chances | direction vers un point ; écart entre deux angles |
+
+**B — Le héros à pied** *(semaine 1)* : il marche dans la ville sans traverser les murs ; la caméra tourne avec lui.
+
+| 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|
+| avancer, reculer, selon son regard | les cases où l'on peut marcher (`switch`) | ne pas traverser les murs, glisser le long | la caméra qui le suit et tourne en douceur | tourner ; l'animation de marche |
+
+**C — En voiture !** *(semaine 2)* : prendre un véhicule et le conduire de façon réaliste.
+
+| 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|
+| le véhicule le plus proche ; monter, descendre | accélérer, freiner, reculer, frottement | le volant | plusieurs modèles ; chocs contre le décor | chocs entre véhicules ; dégâts |
+
+**D — Une ville vivante** *(semaine 2)* : la ville est grande, voitures et passants vivent autour du héros.
+
+| 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|
+| faire apparaître des voitures au hasard autour du héros | rouler à droite ; choisir sa route aux carrefours | les feux tricolores | des passants qui flânent et s'écartent | garder ses distances ; faire disparaître ce qui est loin |
+
+**E — Les missions** *(semaine 3)* : une cabine sonne ; récupérer une mallette, livrer une voiture au receleur…
+
+| 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|
+| tirer une mission au hasard | les étapes d'une mission (`enum`, `switch`) | chrono, récompenses, pénalités | les textes du HUD (chaînes, `snprintf`) | la cabine qui sonne ; la flèche vers l'objectif |
+
+**F — Recherché !** *(semaine 3)* : les vols font monter les étoiles, la police poursuit le héros.
+
+| 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|
+| les étoiles, qui baissent avec le temps | faire apparaître la police | la poursuite | l'arrestation ; la fin de partie | le tableau des 5 meilleurs scores |
+
+**G — Le pistolet à peinture** *(semaine 4)* : la touche F lance des boules de peinture qui aveuglent la police ; un garage efface les étoiles. Gardez du temps pour relire tout le code, finir vos réponses et publier la Release `v1.0` ([guide Git, § 7](docs/guide-git.md#7-tags-et-release)).
+
+| 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|
+| tirer une boule | la boule vole, puis s'écrase | toucher un passant ou une voiture | repeindre une voiture, aveugler la police | le garage de peinture |
+
+**Le détail des 35 parties** (type, fichier et fonctions) :
 
 | Bloc | Partie | Ce qu'on code | Type | Fichier | Fonctions |
 |---|---|---|---|---|---|
-| A | 1 | Bornes et intervalles | calcul | `logique/outils.c` | `borner`, `bornerReel`, `estDansIntervalle` |
-| A | 2 | Pixels et cases | conversion | `logique/outils.c` | `pixelVersCase`, `caseVersPixel`, `centreDeCase` |
-| A | 3 | Distances et rectangles | géométrie | `logique/outils.c` | `distance`, `rectanglesSeChevauchent` |
+| A | 1 | Bornes et intervalles | règles | `logique/outils.c` | `borner`, `bornerReel`, `estDansIntervalle` |
+| A | 2 | Pixels et cases | déplacements | `logique/outils.c` | `pixelVersCase`, `caseVersPixel`, `centreDeCase` |
+| A | 3 | Distances et rectangles | collisions | `logique/outils.c` | `distance`, `rectanglesSeChevauchent` |
 | A | 4 | Le hasard | hasard | `logique/outils.c` | `hasardEntre`, `hasardPourcentage` |
-| B | 1 | Avancer et reculer | déplacement | `logique/joueur.c` | `deplacerJoueurAPied` |
-| B | 2 | Ne pas traverser les murs | collisions | `logique/carte.c` | `estPraticable`, `zoneLibre` |
-| B | 3 | La caméra qui tourne | angles | `logique/joueur.c` | `mettreAJourCamera` |
-| B | 4 | Tourner et s'animer | animation | `logique/joueur.c` | `tournerJoueur`, `animerJoueur` |
-| C | 1 | Monter et descendre | tableaux | `logique/vehicule.c, logique/partie.c` | `trouverVehiculeLePlusProche`, `prendreOuQuitterVehicule` |
-| C | 2 | Accélérer, freiner, reculer | physique | `logique/vehicule.c` | `changerVitesseVehicule` |
-| C | 3 | Le volant | angles | `logique/vehicule.c` | `tournerVehicule` |
-| C | 4 | La carrosserie dans le décor | collisions | `logique/vehicule.c` | `positionLibreVehicule`, `distanceAuVehicule` |
+| A | 5 | Les angles | déplacements | `logique/outils.c` | `angleVers`, `differenceAngles` |
+| B | 1 | Avancer et reculer | déplacements | `logique/joueur.c` | `deplacerJoueurAPied` |
+| B | 2 | Les cases où l'on peut marcher | règles | `logique/carte.c` | `typeDeCaseAuPixel`, `estPraticable` |
+| B | 3 | Ne pas traverser les murs | collisions | `logique/carte.c, logique/joueur.c` | `zoneLibre`, `avancerSansTraverserLesMurs` |
+| B | 4 | La caméra qui tourne | déplacements | `logique/joueur.c` | `mettreAJourCamera` |
+| B | 5 | Tourner et s'animer | affichage | `logique/joueur.c` | `tournerJoueur`, `animerJoueur` |
+| C | 1 | Monter et descendre | règles | `logique/vehicule.c, logique/partie.c` | `trouverVehiculeLePlusProche`, `prendreOuQuitterVehicule` |
+| C | 2 | Accélérer, freiner, reculer | déplacements | `logique/vehicule.c` | `changerVitesseVehicule` |
+| C | 3 | Le volant | déplacements | `logique/vehicule.c` | `tournerVehicule` |
+| C | 4 | Les modèles et le décor | collisions | `logique/vehicule.c` | `caracteristiquesModele`, `positionLibreVehicule` |
+| C | 5 | Les chocs entre véhicules | collisions | `logique/vehicule.c` | `resoudreCollisionVehicules` |
 | D | 1 | Le trafic apparaît | hasard | `logique/trafic.c` | `apparitionVehiculeTrafic` |
 | D | 2 | Voies et carrefours | règles | `logique/trafic.c` | `voieDeLaCase`, `choisirDirectionTrafic` |
-| D | 3 | Feux et distances de sécurité | règles | `logique/trafic.c` | `couleurFeu`, `obstacleDevant` |
-| D | 4 | Les passants | déplacement | `logique/pieton.c` | `flanerPieton`, `fuirPieton` |
+| D | 3 | Les feux tricolores | règles | `logique/trafic.c` | `couleurFeu`, `doitSArreterAuFeu` |
+| D | 4 | Les passants | déplacements | `logique/pieton.c` | `flanerPieton`, `fuirPieton` |
+| D | 5 | Garder ses distances | collisions | `logique/trafic.c` | `obstacleDevant`, `tropLoinDuHeros` |
 | E | 1 | Une mission au hasard | hasard | `logique/mission.c` | `genererMission` |
-| E | 2 | La machine à états | états | `logique/mission.c` | `mettreAJourMission` |
-| E | 3 | Chrono et récompenses | calcul | `logique/mission.c` | `avancerChrono`, `penaliserChoc`, `recompenseVoiture`, `secondesRestantes` |
-| E | 4 | Consigne et objectif | texte | `logique/mission.c` | `texteConsigne`, `objectifMission` |
+| E | 2 | La machine à états | règles | `logique/mission.c` | `mettreAJourMission` |
+| E | 3 | Chrono et récompenses | règles | `logique/mission.c` | `avancerChrono`, `penaliserChoc`, `recompenseVoiture`, `secondesRestantes` |
+| E | 4 | Les textes de la consigne | affichage | `logique/mission.c` | `texteConsigne` |
+| E | 5 | La cabine et la flèche | hasard | `logique/mission.c` | `choisirCabine`, `objectifMission` |
 | F | 1 | Les étoiles | règles | `logique/police.c` | `ajouterEtoiles`, `faireBaisserEtoiles`, `herosVuParLaPolice` |
 | F | 2 | La police arrive | hasard | `logique/police.c` | `apparitionPolice` |
-| F | 3 | L'arrestation | états | `logique/police.c` | `verifierArrestation`, `appliquerArrestation` |
-| F | 4 | Le tableau des records | tableaux | `logique/scores.c` | `insererScore` |
-| G | 1 | Tirer | tableaux | `logique/peinture.c` | `tirerPeinture` |
-| G | 2 | La boule vole | déplacement | `logique/peinture.c` | `deplacerProjectile` |
+| F | 3 | La poursuite | déplacements | `logique/police.c` | `valeurDistance`, `descendreDistances` |
+| F | 4 | L'arrestation | règles | `logique/police.c` | `verifierArrestation`, `appliquerArrestation` |
+| F | 5 | Le tableau des records | affichage | `logique/scores.c` | `insererScore` |
+| G | 1 | Tirer | déplacements | `logique/peinture.c` | `tirerPeinture` |
+| G | 2 | La boule vole | déplacements | `logique/peinture.c` | `deplacerProjectile` |
 | G | 3 | Splash ! | collisions | `logique/peinture.c` | `toucherCible` |
-| G | 4 | Repeindre | règles | `logique/peinture.c, logique/police.c` | `peindreVehicule`, `verifierGaragePeinture` |
+| G | 4 | Repeindre | règles | `logique/peinture.c` | `peindreVehicule` |
+| G | 5 | Le garage de peinture | règles | `logique/police.c` | `verifierGaragePeinture` |
 
-**Une partie par membre et par bloc.** Les parties d'un même bloc ont une difficulté comparable. **Personne ne fait deux fois de suite le même type de partie** : voici une répartition qui respecte cette règle (vous pouvez en choisir une autre, en la respectant).
+**Les dépendances.** Certaines parties utilisent une autre partie du même bloc (la spécification le dit). Leurs tests ne passeront qu'une fois les deux écrites : intégrez souvent la branche du bloc dans la vôtre ([guide Git, § 6](docs/guide-git.md#6-à-plusieurs-sur-un-bloc)).
 
-| | A | B | C | D | E | F | G |
-|---|---|---|---|---|---|---|---|
-| Membre 1 : … | 3 | 2 | 1 | 1 | 4 | 4 | 3 |
-| Membre 2 : … | 1 | 3 | 4 | 4 | 2 | 1 | 2 |
-| Membre 3 : … | 2 | 4 | 2 | 3 | 1 | 3 | 1 |
-| Membre 4 : … | 4 | 1 | 3 | 2 | 3 | 2 | 4 |
+### Aller plus loin
 
-**En trinôme**, la partie du membre 4 est faite **à deux** (en binôme sur un même ordinateur, chacun commitant une fonction), à tour de rôle : vous devez tous savoir l'expliquer.
+Vous avez fini avant la date finale ? Inventez un bloc « aller plus loin », avec les mêmes règles : chaque membre conçoit, écrit et teste une petite fonctionnalité dans `logique/`.
+1. Décrivez-la dans une issue (la phrase « En tant que joueur, je veux… », et des critères vérifiables, avec des nombres) et faites-la **valider par votre enseignant**.
+2. Écrivez la spécification au-dessus de votre fonction, dans le même format que les nôtres.
+3. Écrivez **au moins 3 tests** (un cas normal, un cas limite, un cas piège) dans un nouveau fichier `tests/test_plus_loin.c` (rechargez CMake : *File → Reload CMake Project*), en vous inspirant des tests existants.
 
-**Les dépendances.** Certaines parties d'un bloc utilisent une autre partie du même bloc (la spécification le dit). Leurs tests ne passeront qu'une fois les deux écrites : intégrez souvent la branche du bloc dans la vôtre (guide Git, § 7).
+Idées : un nouveau type de mission ; des bonus d'argent cachés sur la carte ; la police qui abandonne au bout d'un temps ; des munitions de peinture à recharger au garage ; une météo qui rend la route glissante… Toucher au moteur (`moteur/`, Allegro) est possible, après accord de l'enseignant : inspirez-vous du code existant, commenté ligne par ligne.
 
----
-
-## 7. Les étapes, le bloc libre et « aller plus loin »
-
-| Étape | Blocs | Ce qui remarche |
-|---|---|---|
-| 1 | A — Boîte à outils ; B — Héros à pied | La ville s'allume, le héros marche, la caméra le suit et tourne avec lui |
-| 2 | C — En voiture ! ; D — Une ville vivante | On conduit ; trafic, feux et passants |
-| 3 | E — Les missions ; F — Recherché ! | Cabines, missions, chrono ; étoiles, police, arrestation, meilleurs scores |
-| 4 | G — Pistolet à peinture ; **H — Bloc libre** | La peinture ; votre propre fonctionnalité |
-
-### Le bloc H : votre fonctionnalité
-
-Au bloc H, il n'y a plus de spécification : **chaque membre conçoit, écrit et teste une petite fonctionnalité** de son choix, dans `logique/` :
-1. décrivez-la dans une issue (*user story*, critères d'acceptation) et faites-la **valider par votre enseignant** ;
-2. écrivez la spécification au-dessus de votre fonction, dans le même format que les nôtres ;
-3. écrivez **au moins 3 tests** (un cas normal, un cas limite, un cas piège) dans un nouveau fichier `tests/test_bloc_h.c` (rechargez CMake), en vous inspirant des tests existants.
-
-Idées : un nouveau type de mission ; des bonus d'argent cachés sur la carte ; la police qui abandonne au bout d'un temps ; des voitures qui tombent en panne d'essence ; une météo qui rend la route glissante ; une radio qui change de station (texte du HUD)…
-
-### Aller plus loin 🚀
-
-Vous avez fini avant la date finale ? Continuez avec d'autres blocs libres, sur le même modèle. Toucher au moteur (`moteur/`, Allegro) est possible, après accord de l'enseignant : inspirez-vous du code existant, documenté ligne par ligne.
-
----
-
-## 8. Architecture du code et conventions
-
-```
-├── CMakeLists.txt     ← configuration de la compilation (fournie)
-├── main.c             ← point d'entrée (fourni)
-├── moteur/            ← partie graphique Allegro : fournie (voir moteur/README.md)
-├── logique/           ← la logique du jeu en C pur : fournie... sauf les 28 parties TODO(etudiant)
-├── tests/             ← tests automatiques (test_*.c) et mini_test.h : ne pas modifier
-├── assets/            ← polices et images
-├── docs/indices/      ← les indices gradués
-├── reponses/          ← vos réponses aux questions de compréhension
-└── .github/           ← modèles et workflows (ne pas modifier)
-```
-
-**La règle d'or : `logique/` n'inclut jamais Allegro.** La logique reçoit des structures (joueur, véhicules, carte, touches appuyées…) et les met à jour ; le moteur les affiche. C'est pour cela que la logique se teste automatiquement, sans écran.
-
-Les conventions, à respecter dans votre code :
-- noms en français : fonctions et variables en `camelCase`, pointeurs préfixés par `p` (`pPartie`), types en `PascalCase`, constantes `#define` en MAJUSCULES ; pas de « nombres magiques » ;
-- **pas d'allocation dynamique** (des tableaux de taille fixe avec un champ `actif`), **pas de variable globale**, **pas de `srand`** ailleurs que dans `main.c` ;
-- le code doit compiler **sans avertissement** (`-Wall -Wextra`). Les lignes `(void) parametre;` des corps provisoires sont à effacer quand vous écrivez la fonction.
-
----
+![9. Évaluation](docs/images/bandeaux/09-evaluation.jpg)
 
 ## 9. Évaluation
 
-**100 % de la note porte sur votre compréhension**, évaluée individuellement lors d'une soutenance d'équipe : courte démo, puis **questions individuelles**, pendant que les autres écoutent sans intervenir.
-
-On peut vous demander :
-- **d'expliquer votre code** ligne par ligne (`git blame` montre qui a écrit quoi) ;
-- **de décoder** du code fourni ou un extrait inconnu (« que vaut `x` après ces lignes ? », « que se passe-t-il si on enlève ce `break` ? ») ;
-- **de modifier en direct**, sans IA : « fais en sorte que la police abandonne au bout de 10 secondes » ;
-- **d'expliquer la partie d'un coéquipier** : connaissez le projet entier ;
-- **Git et la méthode** : un commit, un conflit, une revue ;
-- **vos réponses écrites** dans `reponses/`, et les indices que vous avez utilisés.
+**100 % de la note porte sur votre compréhension**, évaluée individuellement pendant la soutenance d'équipe. On peut vous demander :
+- d'**expliquer votre code** ligne par ligne ;
+- de **décoder** un morceau du code fourni ou d'un coéquipier (« que vaut `x` ici ? », « que se passe-t-il sans ce `break` ? ») ;
+- de **modifier le jeu en direct**, sans IA (« la police abandonne au bout de 10 s ») ;
+- d'expliquer vos **réponses écrites** (`reponses/`), un commit, une relecture ou un conflit.
 
 Utiliser les indices n'est **pas** pénalisé : c'est votre explication qui compte.
 
----
+> [!TIP]
+> Le meilleur entraînement : expliquer sa partie aux autres à chaque revue.
 
-## 10. Calendrier et livrables
+![10. Architecture et conventions](docs/images/bandeaux/10-architecture.jpg)
 
-| Date (fixée par l'enseignant) | Ce qui doit être dans `main` | Livrable |
-|---|---|---|
-| **Jalon de mi-parcours** | Étapes 1 et 2 (blocs A à D) | tag `v0.5` + démo de 5 min |
-| **Date finale** | Étapes 1 à 4 (blocs A à H), plus ce que vous avez fait en « aller plus loin » | tag `v1.0` + Release |
-| Ensuite | — | **Soutenance** |
+## 10. Architecture et conventions
 
-Vous avancez **à votre rythme** : 20 h une semaine et 0 la suivante, c'est possible. Un repère : un bloc tous les 3 à 7 jours. Attention à deux pièges : tout faire au dernier moment, et un membre qui fait tout.
+```
+main.c        point d'entrée
+moteur/       le graphisme avec Allegro, déjà écrit (fenêtre, clavier, dessin, caméra)
+logique/      le jeu en C pur, SANS Allegro : c'est là que sont les 35 parties à écrire
+tests/        un fichier de tests par thème (test_*.c) : ne les modifiez pas
+assets/       images, polices, plan de la ville
+docs/indices/ les indices gradués
+reponses/     vos réponses aux questions de compréhension
+```
 
----
+**La règle d'or : `logique/` n'inclut jamais Allegro.** La logique met à jour des structures (héros, véhicules, carte…) et le moteur les dessine : c'est pour cela que la logique se teste automatiquement, sans écran.
+
+**Conventions :** noms en français ; `camelCase` pour les fonctions et les variables, `pNom` pour les pointeurs, `PascalCase` pour les types, `MAJUSCULES` pour les `#define` ; pas de variable globale, pas d'allocation dynamique (des tableaux de taille fixe avec un champ `actif`) ; `srand` seulement dans `main.c` ; un code qui compile **sans avertissement**.
+
+![11. FAQ](docs/images/bandeaux/11-faq.jpg)
 
 ## 11. FAQ
 
-**Le jeu se lance, mais l'écran est noir.**
-C'est normal tant que le bloc A n'est pas fait : le moteur utilise votre boîte à outils pour savoir quelles cases dessiner.
+<details>
+<summary><b>Le jeu se lance, mais rien ne bouge.</b></summary>
 
-**Les tests de mon bloc sont rouges alors que ma partie est juste.**
-Lisez le message : s'il porte sur une autre partie du bloc (voir « Tests » dans chaque spécification), c'est qu'elle manque encore. Intégrez la branche du bloc dans la vôtre quand vos coéquipiers ont avancé.
+C'est normal tant que les blocs ne sont pas faits : chaque partie a un corps provisoire qui ne fait presque rien. Le héros marchera à la fin du bloc B.
 
-**Un test échoue et je ne comprends pas pourquoi.**
-Ouvrez le test (`tests/test_....c`) : il est court et commenté. Reproduisez-le à la main, avec des `printf` provisoires dans votre fonction (à enlever ensuite), ou avec le débogueur de CLion (point d'arrêt, puis 🐞).
+</details>
+<details>
+<summary><b>Les tests de mon bloc sont rouges alors que ma partie est juste.</b></summary>
 
-**Les tests de GitHub ne vérifient pas le bloc sur lequel on travaille.**
+Lisez le nom du test qui échoue : s'il porte sur une autre partie du bloc (voir « Tests » dans chaque spécification), c'est qu'elle manque encore. Intégrez la branche du bloc dans la vôtre quand vos coéquipiers ont avancé.
+
+</details>
+<details>
+<summary><b>Un test échoue et je ne comprends pas.</b></summary>
+
+Ouvrez le test : il est court. Refaites-le à la main, ajoutez des `printf` provisoires dans votre fonction (à enlever ensuite), ou utilisez le débogueur de CLion (un point d'arrêt, puis 🐞).
+
+</details>
+<details>
+<summary><b>Les tests de GitHub ne vérifient pas le bloc sur lequel on travaille.</b></summary>
+
 Avez-vous ajouté sa lettre dans `PROGRESSION.md`, sur la branche du bloc ?
 
-**Peut-on modifier le code fourni ?**
-Non, sauf pour « aller plus loin » avec l'accord de votre enseignant. Si vous pensez avoir trouvé un bug dans le code fourni, ouvrez une issue « bug ».
+</details>
+<details>
+<summary><b>Ma PR n'apparaît pas dans la liste.</b></summary>
 
-**Un membre ne travaille pas.**
-Le Scrum Master le note dans `SCRUM.md`. Si ça continue, prévenez votre enseignant **avant** la fin du bloc.
+L'onglet *Pull requests* affiche « 1 », mais la liste est vide ? Votre PR existe : la liste s'appuie sur la recherche de GitHub, qui peut avoir quelques minutes (parfois plus) de retard sur un dépôt tout neuf. En attendant, ouvrez-la directement par son adresse, `https://github.com/ECE-Lyon/<nom-du-dépôt>/pull/1` (le numéro de la PR à la fin). Vérifiez aussi que la barre de filtre de la liste ne contient que `is:pr is:open`.
+
+</details>
+<details>
+<summary><b>CMake : « La compilation d'Allegro a échoué ».</b></summary>
+
+Vérifiez la connexion Internet, supprimez `cmake-build-debug`, rechargez CMake (*File → Reload CMake Project*). Sinon, envoyez le message à votre enseignant.
+
+</details>
+<details>
+<summary><b>Peut-on modifier le code fourni ?</b></summary>
+
+Non, sauf pour « aller plus loin », avec l'accord de votre enseignant. Si vous pensez avoir trouvé un bug dans le code fourni, ouvrez une issue avec le modèle « Bug ».
+
+</details>
+<details>
+<summary><b>Un membre ne travaille pas.</b></summary>
+
+Notez-le dans `SCRUM.md` et prévenez votre enseignant **avant** la date finale.
+
+</details>

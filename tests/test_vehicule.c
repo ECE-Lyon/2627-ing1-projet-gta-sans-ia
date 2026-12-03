@@ -1,5 +1,5 @@
 /*
- * test_vehicule.c — ÉTAPE 2 (bloc C) : les véhicules.
+ * test_vehicule.c — bloc C : les véhicules.
  *
  * Bloc vérifié : C   (voir PROGRESSION.md)
  */
@@ -236,6 +236,21 @@ void testPasDeChocEntreDeuxVoies(void) {   /* le piège : deux voitures côte à
     VERIFIER_EGAL_FLOAT(a.y, centreDeCase(12), 0.001);   /* personne n'a bougé */
 }
 
+void testPetitChocSansDegats(void) {   /* on se frôle à 1 pixel par image : on s'écarte, sans dégâts */
+    Carte carte;
+    Vehicule a, b;
+
+    chargerCarte(&carte);
+    initialiserVehicule(&a, MODELE_BERLINE, ROLE_JOUEUR, centreDeCase(16), centreDeCase(13), 0);
+    initialiserVehicule(&b, MODELE_BERLINE, ROLE_GAREE, centreDeCase(16) + 80, centreDeCase(13), 0);
+    a.vitesse = 1;
+    VERIFIER_EGAL_INT(resoudreCollisionVehicules(&a, &b, &carte), 0);
+    VERIFIER_EGAL_INT(a.degats, 0);
+    VERIFIER_EGAL_INT(b.degats, 0);
+    VERIFIER(distance(a.x, a.y, b.x, b.y) > 80, "les véhicules ont quand même été écartés");
+    VERIFIER_EGAL_FLOAT(a.vitesse, 0.5f, 0.001);   /* chacun perd la moitié de sa vitesse */
+}
+
 void testDistanceALaCarrosserie(void) {
     Vehicule v;
 
@@ -259,6 +274,7 @@ int main(void) {
     LANCER_TEST(testPanne);
     LANCER_TEST(testCollisionEntreDeuxVehicules);
     LANCER_TEST(testPasDeChocEntreDeuxVoies);
+    LANCER_TEST(testPetitChocSansDegats);
     LANCER_TEST(testDistanceALaCarrosserie);
     LANCER_TEST(testAucunVehiculeDisponible);
     LANCER_TEST(testMonterPuisDescendre);

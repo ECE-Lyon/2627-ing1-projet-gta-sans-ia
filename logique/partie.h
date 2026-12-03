@@ -1,7 +1,7 @@
 /*
  * partie.h — Toutes les données d'une partie en cours, et les règles qui agissent sur l'ensemble.
  *
- * Chaque règle est rangée par étape ; le commentaire indique le fichier .c qui la définit.
+ * Chaque règle est rangée par bloc ; le commentaire indique le fichier .c qui la définit.
  * Rappel : la logique n'inclut jamais Allegro.
  */
 #ifndef PARTIE_H
@@ -32,8 +32,8 @@ typedef struct {
     Projectile projectiles[NB_MAX_PROJECTILES];
     Mission mission;
     Recherche recherche;
-    int distancesHeros[NB_LIGNES][NB_COLONNES];   /* étape 3 : nombre de cases à parcourir pour rejoindre le héros (-1 : inaccessible) */
-    int distancesRoute[NB_LIGNES][NB_COLONNES];   /* étape 3 : nombre de cases à parcourir pour rejoindre la route la plus proche */
+    short distancesHeros[NB_LIGNES][NB_COLONNES];   /* bloc F : nombre de cases à parcourir pour rejoindre le héros (-1 : inaccessible) */
+    short distancesRoute[NB_LIGNES][NB_COLONNES];   /* bloc F : nombre de cases à parcourir pour rejoindre la route la plus proche */
 
     int argent;             /* en $ : c'est le score */
     int chances;            /* « vies » : une de moins à chaque arrestation */
@@ -73,19 +73,23 @@ float positionHerosY(const Partie *pPartie);
 /* Véhicule conduit par le héros, ou NULL s'il est à pied. */
 Vehicule *vehiculeDuHeros(Partie *pPartie);
 
-/* Étape 2, bloc C, partie 1 : prendre le véhicule le plus proche (en l'« empruntant » si quelqu'un le conduit),
+/* Bloc C, partie 1 : prendre le véhicule le plus proche (en l'« empruntant » si quelqu'un le conduit),
  * ou en descendre. */
 void prendreOuQuitterVehicule(Partie *pPartie);
 
 /* Indice d'une case libre du tableau des véhicules, ou -1. */
 int emplacementVehiculeLibre(const Partie *pPartie);
 
-/* ===== trafic.c — ÉTAPE 2 (bloc D) ===== */
+/* Gare une voiture sur une case du type demandé (CASE_PARKING ou CASE_TROTTOIR), tirée au hasard autour du héros
+ * mais au moins à distanceMinHeros pixels de lui. Renvoie 1 si une voiture a été garée, 0 sinon. */
+int garerVoitureAuHasard(Partie *pPartie, int typeCase, float distanceMinHeros);
+
+/* ===== trafic.c — bloc D ===== */
 
 /* Partie 1 : fait apparaître une voiture du trafic sur une voie libre, loin du héros. Renvoie son indice ou -1. */
 int apparitionVehiculeTrafic(Partie *pPartie, float distanceMinHeros);
 
-/* Partie 3 : 1 si un obstacle (une voiture, ou le héros à pied) est juste devant le véhicule d'indice donné,
+/* Partie 5 : 1 si un obstacle (une voiture, ou le héros à pied) est juste devant le véhicule d'indice donné,
  * sur sa voie (à moins de 1,6 case devant et 0,45 case sur le côté). */
 int obstacleDevant(const Partie *pPartie, int indice);
 
@@ -95,7 +99,7 @@ void deplacerVehiculeTrafic(Partie *pPartie, int indice);
 /* Garde NB_VOITURES_TRAFIC voitures en circulation et les fait toutes rouler. */
 void mettreAJourTrafic(Partie *pPartie);
 
-/* ===== pieton.c — ÉTAPE 2 (bloc D), partie 4 ===== */
+/* ===== pieton.c — bloc D, partie 4 ===== */
 
 /* Fait apparaître un passant sur un trottoir, loin du héros. Renvoie son indice ou -1. */
 int apparitionPieton(Partie *pPartie, float distanceMinHeros);
@@ -114,29 +118,37 @@ void fuirPieton(const Carte *pCarte, Pieton *pPieton);
 /* Fait vivre tous les passants : flâner, fuir le danger, être bousculé par le héros. */
 void mettreAJourPietons(Partie *pPartie);
 
-/* ===== mission.c — ÉTAPE 3 (bloc E) ===== */
+/* ===== mission.c — bloc E ===== */
 
 /* Partie 2 : la machine à états de la mission (décrocher, récupérer, livrer, réussite, échec). */
 void mettreAJourMission(Partie *pPartie);
 
-/* Partie 4 : position de l'objectif actuel (pour la flèche). Renvoie 0 s'il n'y en a pas. */
+/* Partie 5 : position de l'objectif actuel (pour la flèche). Renvoie 0 s'il n'y en a pas. */
 int objectifMission(const Partie *pPartie, float *pX, float *pY);
 
 /* Partie 4 : texte de la consigne affichée en bas de l'écran. */
 void texteConsigne(const Partie *pPartie, char texte[], int tailleTexte);
 
-/* ===== police.c — ÉTAPE 3 (bloc F) ===== */
+/* ===== police.c — bloc F ===== */
 
-/* Partie 2 : calcule la « carte des distances » : pour chaque case, le nombre de cases à parcourir
+/* Code fourni : calcule la « carte des distances » : pour chaque case, le nombre de cases à parcourir
  * (par les routes) pour rejoindre le héros. C'est un parcours en largeur : on part de la case du héros,
  * puis on numérote ses voisines 1, leurs voisines 2, etc. */
 void calculerDistancesVersHeros(Partie *pPartie);
 
-/* Partie 2 : calcule, une fois pour toutes, la carte des distances vers la route la plus proche
+/* Code fourni : calcule, une fois pour toutes, la carte des distances vers la route la plus proche
  * (pour qu'une voiture de police sortie de la route sache y revenir en contournant les obstacles). */
 void calculerDistancesVersRoutes(Partie *pPartie);
 
-/* Partie 2 : point vers lequel une voiture de police doit se diriger (en suivant la carte des distances). */
+/* Partie 3 : la valeur d'une carte des distances en (ligne, colonne) : vers le héros (versLaRoute = 0)
+ * ou vers la route la plus proche (versLaRoute = 1). -1 si la case est inaccessible ou hors de la carte. */
+int valeurDistance(const Partie *pPartie, int versLaRoute, int ligne, int colonne);
+
+/* Partie 3 : « descend » une carte des distances : nbPas fois, passe à la case voisine (haut, bas, gauche, droite)
+ * dont la distance est la plus petite. (*pLigne, *pColonne) : case de départ, modifiée (case d'arrivée). */
+void descendreDistances(const Partie *pPartie, int versLaRoute, int nbPas, int *pLigne, int *pColonne);
+
+/* Code fourni (utilise la partie 3) : point vers lequel une voiture de police doit se diriger (en suivant la carte des distances). */
 void pointDePassagePolice(const Partie *pPartie, const Vehicule *pVehicule, float *pX, float *pY);
 
 /* 1 si une voiture de police (non aveuglée) est assez proche pour voir le héros. */
@@ -145,13 +157,13 @@ int herosVuParLaPolice(const Partie *pPartie);
 /* Partie 2 : fait apparaître une voiture de police loin du héros. Renvoie son indice ou -1. */
 int apparitionPolice(Partie *pPartie);
 
-/* Partie 2 : une voiture de police pourchasse le héros pendant une image. */
+/* Code fourni : une voiture de police pourchasse le héros pendant une image. */
 void piloterPolice(Partie *pPartie, int indice);
 
-/* Partie 3 : détecte l'arrestation (héros immobilisé près de la police). */
+/* Partie 4 : détecte l'arrestation (héros immobilisé près de la police). */
 void verifierArrestation(Partie *pPartie);
 
-/* Partie 3 : applique la sanction après l'animation d'arrestation. */
+/* Partie 4 : applique la sanction après l'animation d'arrestation. */
 void appliquerArrestation(Partie *pPartie);
 
 /* Bonus : le garage de peinture efface les étoiles contre PRIX_PEINTURE $. */
@@ -160,7 +172,7 @@ void verifierGaragePeinture(Partie *pPartie);
 /* Tout le bloc F, à chaque image : baisse des étoiles, apparition et poursuite, arrestation, garage. */
 void mettreAJourPolice(Partie *pPartie);
 
-/* ===== peinture.c — ÉTAPE 4 (au choix) ===== */
+/* ===== peinture.c — bloc G ===== */
 
 /* Partie 1 : lance une boule de peinture devant le héros (dans une case libre du tableau des projectiles). */
 void tirerPeinture(Partie *pPartie);

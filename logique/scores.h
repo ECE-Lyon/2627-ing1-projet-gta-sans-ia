@@ -1,5 +1,5 @@
 /*
- * scores.h — ÉTAPE 3 (bloc F) (partie 4) : le tableau des meilleurs scores.
+ * scores.h — bloc F, partie 5 : le tableau des meilleurs scores.
  * Le tableau est rangé du meilleur au moins bon.
  */
 #ifndef SCORES_H

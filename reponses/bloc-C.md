@@ -1,13 +1,16 @@
-# Questions de compréhension — bloc C : En voiture ! (étape 2)
+# Questions de compréhension — bloc C : En voiture ! (semaine 2)
 
 > Chaque membre répond **seul**, **avec ses mots**, aux 3 questions de **sa** partie, puis commite ce fichier **depuis son propre compte**. Une réponse recopiée ou générée ne vous aidera pas à l'oral : on vous posera ces questions, et d'autres.
 
-| Partie | Membre (prénom et login) | Niveau d'indice utilisé (0 à 3) |
-|---|---|---|
-| 1 — Monter et descendre | | |
-| 2 — Accélérer, freiner, reculer | | |
-| 3 — Le volant | | |
-| 4 — La carrosserie dans le décor | | |
+Le tableau garde la trace de qui a fait quoi : au bloc suivant, personne ne reprend le même type de partie, et ce n'est pas toujours la même personne qui fait deux parties.
+
+| Partie | Type | Membre (prénom et @login) | Deux parties dans ce bloc ? | Niveau d'indice utilisé (0 à 3) |
+|---|---|---|---|---|
+| 1 — Monter et descendre | règles | | | |
+| 2 — Accélérer, freiner, reculer | déplacements | | | |
+| 3 — Le volant | déplacements | | | |
+| 4 — Les modèles et le décor | collisions | | | |
+| 5 — Les chocs entre véhicules | collisions | | | |
 
 ## Partie 1 — Monter et descendre
 
@@ -60,19 +63,36 @@ Réponse :
 Réponse :
 
 
-## Partie 4 — La carrosserie dans le décor
+## Partie 4 — Les modèles et le décor
 
 **1. Votre partie.** Pourquoi deux carrés le long de la voiture plutôt qu'un seul grand carré centré ? Dessinez un cas où un seul carré se tromperait.
 
 Réponse :
 
 
-**2. Décoder le code fourni.** Dans `resoudreCollisionVehicules` (`logique/vehicule.c`), à quoi servent les deux cercles par véhicule ? Que fait-on quand deux cercles se chevauchent ?
+**2. Décoder le code fourni.** Dans `distanceAuVehicule` (`logique/vehicule.c`), à quoi sert `bornerReel(t, 0, 1)` ? Que représente le point (arriereX + t × segX, arriereY + t × segY) ?
 
 Réponse :
 
 
-**3. Une notion.** Que représente `(x - ax) * sx + (y - ay) * sy` (produit scalaire) ? Que signifie un résultat négatif ?
+**3. Une notion.** Que se passe-t-il en mémoire quand une fonction renvoie une structure (`return m;`) ? Le programme appelant reçoit-il `m` lui-même ou une copie ?
+
+Réponse :
+
+
+## Partie 5 — Les chocs entre véhicules
+
+**1. Votre partie.** Pourquoi deux cercles par véhicule plutôt qu'un seul ? Que se passerait-il, avec un seul grand cercle, pour deux voitures côte à côte sur deux voies voisines ?
+
+Réponse :
+
+
+**2. Décoder le code fourni.** Dans `gererCollisionsVehicules` (`logique/partie.c`), combien de paires de véhicules teste-t-on à chaque image ? Pourquoi la boucle intérieure commence-t-elle à `i + 1` ?
+
+Réponse :
+
+
+**3. Une notion.** Pourquoi calcule-t-on l'impact avant de diviser les vitesses par 2 ? Qu'est-ce qu'un vecteur unitaire, et pourquoi en a-t-on besoin pour écarter les voitures ?
 
 Réponse :
 

@@ -1,5 +1,5 @@
 /*
- * test_joueur.c — ÉTAPE 1 (bloc B) : le héros à pied.
+ * test_joueur.c — bloc B : le héros à pied.
  *
  * Bloc vérifié : B   (voir PROGRESSION.md)
  */
@@ -60,7 +60,7 @@ void testAvancerEnDiagonale(void) {
     VERIFIER(joueur.x > x0 && joueur.y > y0, "vers le sud-est, x et y augmentent");
 }
 
-/* Partie 2 : collisions */
+/* Parties 1 et 3 : ne pas traverser les murs */
 void testNeTraversePasLesBatiments(void) {
     Carte carte;
     Joueur joueur;
@@ -107,6 +107,26 @@ void testCasesPraticables(void) {
     VERIFIER_EGAL_INT(estPraticable(CASE_INCONNUE), 0);   /* hors de la carte */
 }
 
+void testPlacesRailsEtGarages(void) {
+    VERIFIER_EGAL_INT(estPraticable(CASE_PLACE), 1);      /* Bellecour : on marche dessus */
+    VERIFIER_EGAL_INT(estPraticable(CASE_HERBE), 1);
+    VERIFIER_EGAL_INT(estPraticable(CASE_PARKING), 1);
+    VERIFIER_EGAL_INT(estPraticable(CASE_GARAGE), 1);
+    VERIFIER_EGAL_INT(estPraticable(CASE_RECELEUR), 1);
+    VERIFIER_EGAL_INT(estPraticable(CASE_RAIL), 0);       /* les voies ferrées : interdit */
+}
+
+void testTypeDeCaseAuPixel(void) {
+    Carte carte;
+
+    chargerCarte(&carte);
+    VERIFIER_EGAL_INT(typeDeCaseAuPixel(&carte, centreDeCase(6), centreDeCase(2)), CASE_TROTTOIR);
+    VERIFIER_EGAL_INT(typeDeCaseAuPixel(&carte, centreDeCase(6), caseVersPixel(3)), CASE_BATIMENT);       /* premier pixel du bâtiment */
+    VERIFIER_EGAL_INT(typeDeCaseAuPixel(&carte, centreDeCase(6), caseVersPixel(3) - 1), CASE_TROTTOIR);   /* le pixel juste avant */
+    VERIFIER_EGAL_INT(typeDeCaseAuPixel(&carte, -1, 10), CASE_INCONNUE);                                    /* hors de la carte */
+}
+
+/* Partie 3 : les murs */
 void testZoneLibreAuBordDUnImmeuble(void) {
     Carte carte;
     float y = centreDeCase(2);              /* trottoir de la ligne 2 ; bâtiment à partir de la ligne 3 */
@@ -119,7 +139,22 @@ void testZoneLibreAuBordDUnImmeuble(void) {
     VERIFIER_EGAL_INT(zoneLibre(&carte, -5, -5, 10), 0);                       /* hors de la carte */
 }
 
-/* Partie 3 : la caméra */
+void testBloqueContreUnMurDeFace(void) {
+    Carte carte;
+    Joueur joueur;
+    float yDepart;
+
+    chargerCarte(&carte);
+    initialiserJoueur(&joueur, 2, 6);   /* trottoir ; bâtiment juste en dessous (ligne 3) */
+    joueur.y = caseVersPixel(3) - TAILLE_HEROS / 2.0f - 1;   /* collé au mur */
+    yDepart = joueur.y;
+    VERIFIER_EGAL_INT(avancerSansTraverserLesMurs(&joueur, 0, 5, &carte), 0);   /* vers le sud : bloqué */
+    VERIFIER_EGAL_FLOAT(joueur.y, yDepart, 0.001);
+    VERIFIER_EGAL_INT(avancerSansTraverserLesMurs(&joueur, 0, -5, &carte), 1);  /* vers le nord : libre */
+    VERIFIER_EGAL_FLOAT(joueur.y, yDepart - 5, 0.001);
+}
+
+/* Partie 4 : la caméra */
 void testCameraSurLaCible(void) {
     float cx = 0, cy = 0, angle = 0;
 
@@ -149,7 +184,7 @@ void testCameraPrendLePlusCourtChemin(void) {   /* le piège : de 170° à -170�
     VERIFIER_EGAL_FLOAT(angle, cible, 0.001);
 }
 
-/* Partie 4 : tourner et s'animer */
+/* Partie 5 : tourner et s'animer */
 void testTourner(void) {
     Joueur joueur;
     Entrees e = aucuneTouche();
@@ -201,6 +236,9 @@ int main(void) {
     LANCER_TEST(testGlisseLeLongDuMur);
     LANCER_TEST(testCasesPraticables);
     LANCER_TEST(testZoneLibreAuBordDUnImmeuble);
+    LANCER_TEST(testPlacesRailsEtGarages);
+    LANCER_TEST(testTypeDeCaseAuPixel);
+    LANCER_TEST(testBloqueContreUnMurDeFace);
     LANCER_TEST(testCameraSurLaCible);
     LANCER_TEST(testCameraTourneEnDouceur);
     LANCER_TEST(testCameraPrendLePlusCourtChemin);
