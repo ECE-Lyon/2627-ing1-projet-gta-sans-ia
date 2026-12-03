@@ -36,7 +36,7 @@ Le travail se fait sur GitHub, comme en entreprise : une **issue** (un ticket) p
 ### Les règles : pas d'IA pour le code
 
 - ❌ **Aucune IA n'écrit, ne complète ni ne corrige le code du projet** : ni ChatGPT, ni Claude, ni Copilot, ni l'IA de CLion. **Désactivez l'IA de CLion** dès la semaine 1 ([§ 6, étape 4](#étape-4--couper-lia-de-clion-chacun)).
-- ✅ Vous pouvez utiliser une IA **comme un manuel**, pour une notion générale du cours (« qu'est-ce qu'un pointeur ? »), **sans jamais lui montrer le code du projet ni lui demander de code**. Déclarez-le dans la PR.
+- ✅ Vous pouvez utiliser une IA **comme un manuel**, pour une notion générale du cours (« qu'est-ce qu'un pointeur ? »), **sans jamais lui montrer le code du projet ni lui demander de code**. Indiquez-le dans la rubrique « Aide utilisée » de votre Pull Request : quelle IA, et pour quelle notion.
 - ✅ Vos aides, dans l'ordre : la spécification et les tests, puis les [indices](docs/indices/) niveau par niveau, puis un coéquipier, puis votre enseignant.
 - ❌ Personne ne code la partie d'un autre (aider, c'est poser des questions), et personne ne modifie les tests, le code fourni ni `.github/`.
 - Chaque ligne a un auteur, que Git retrouve (`git blame`) : à l'oral, on vous interroge d'abord sur les vôtres.
