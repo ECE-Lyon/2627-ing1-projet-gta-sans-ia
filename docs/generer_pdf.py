@@ -32,7 +32,6 @@ DOCUMENTS = [
     ("docs/guide-markdown.md", "Guide Markdown"),
     ("SCRUM.md", "Journal de l'équipe (SCRUM.md)"),
     ("EQUIPE.md", "L'équipe (EQUIPE.md)"),
-    ("UNIVERS.md", "L'univers (UNIVERS.md)"),
     ("PROGRESSION.md", "La progression (PROGRESSION.md)"),
     ("NOTIONS.md", "Les notions de C (NOTIONS.md)"),
     ("reponses/README.md", "Les réponses aux questions (reponses/)"),

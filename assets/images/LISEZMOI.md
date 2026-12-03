@@ -15,6 +15,6 @@ Les véhicules et les personnages sont dessinés **tournés vers la droite** (an
 
 ## Changer l'habillage
 
-**L'apparence du jeu fait partie de votre univers** (voir `UNIVERS.md`) : vous pouvez remplacer ces images par les vôtres, dessinées à la main (Krita, GIMP, Piskel, Aseprite…) ou générées. Deux règles :
+**L'apparence du jeu fait partie de votre univers** (voir le README, § 3) : vous pouvez remplacer ces images par les vôtres, dessinées à la main (Krita, GIMP, Piskel, Aseprite…) ou générées. Deux règles :
 - garder **le même nom et la même taille** (sinon, il faudrait modifier le moteur) ;
 - respecter le **cadre** du README : rien qui vienne d'un autre jeu, film ou marque.

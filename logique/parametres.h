@@ -6,7 +6,7 @@
 #ifndef PARAMETRES_H
 #define PARAMETRES_H
 
-/* ---------- Votre univers (voir UNIVERS.md) ---------- */
+/* ---------- Votre univers (voir le README, § 3) ---------- */
 #define NOM_DU_JEU     "Vice Circuit"
 #define SLOGAN_DU_JEU  "Le courant passe… ou pas."
 

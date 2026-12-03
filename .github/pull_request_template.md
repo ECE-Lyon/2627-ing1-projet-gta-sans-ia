@@ -1,6 +1,6 @@
 <!-- Ce modèle sert aux PR d'une partie (votre code, vers la branche bloc-X) et à la PR finale bloc-X -> main.
-     Pour une petite PR (EQUIPE.md, SCRUM.md, UNIVERS.md…), effacez tout ce texte
-     et décrivez votre changement en une phrase. -->
+     Pour une petite PR (EQUIPE.md, SCRUM.md…), effacez tout ce texte et décrivez votre changement en une phrase.
+     Pour la PR de votre univers, effacez-le aussi et présentez votre univers (README, § 3). -->
 
 ## Issue liée
 <!-- Pour la PR finale bloc-X -> main : « Closes #7 » fermera l'issue n° 7 quand cette Pull Request (PR) sera fusionnée. -->

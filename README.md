@@ -77,7 +77,7 @@ Par défaut, votre jeu est *Vice Circuit*, avec Volt et sa police cartoon. Vous 
 | **Les noms des lieux** | les quartiers et les monuments affichés sont dans `moteur/lieux.c` : vous pouvez les renommer (sans toucher aux numéros de lignes et de colonnes) |
 | **Les images** | remplacez des fichiers de `assets/images/` en gardant le même nom et la même taille ([détails](assets/images/LISEZMOI.md)) |
 
-**Comment faire :** en semaine 1, discutez-en un quart d'heure et remplissez [`UNIVERS.md`](UNIVERS.md), une ligne par choix. Ouvrez une PR et ajoutez votre enseignant comme relecteur (*Reviewers*, colonne de droite de la PR) : il valide votre univers.
+**Comment faire :** en semaine 1, discutez-en un quart d'heure. Faites ensuite les changements (nom du jeu, lieux, images) sur une branche, et ouvrez une PR. Dans sa description, présentez votre univers en quelques lignes : le héros, le ton, ce que vous avez changé et où. Ajoutez votre enseignant comme relecteur (*Reviewers*, colonne de droite de la PR) : il valide votre univers avant la fusion. Les textes écrits dans vos parties seront relus avec elles, à chaque bloc.
 
 > [!WARNING]
 > **Décidez tôt, et gardez du temps pour le code.** L'oral porte sur le code, pas sur les images.
@@ -204,7 +204,7 @@ Chacun ajoute sa ligne dans [`EQUIPE.md`](EQUIPE.md), sur sa propre branche. Tou
 
 ### Étape 7 — Choisir votre univers (toute l'équipe, facultatif)
 
-Gardez *Vice Circuit*, ou remplissez [`UNIVERS.md`](UNIVERS.md) et faites-le valider par votre enseignant ([§ 3](#3-votre-univers)).
+Gardez *Vice Circuit*, ou choisissez votre univers et faites-le valider par votre enseignant dans une PR ([§ 3](#3-votre-univers)).
 
 ### Étape 8 — Lancer le bloc A
 
