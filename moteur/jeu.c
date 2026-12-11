@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <allegro5/allegro.h>
 #include <allegro5/allegro_font.h>
+#include <allegro5/allegro_ttf.h>
 #include <allegro5/allegro_image.h>
 #include <allegro5/allegro_primitives.h>
 #include "jeu.h"
@@ -13,23 +14,12 @@
 #define DOSSIER_ASSETS "../assets/"
 #endif
 
-/* Les caractères présents dans les polices du jeu, par plages [début, fin] de codes Unicode :
- * ASCII, lettres accentuées (Latin-1), œ/Œ, tirets – —, apostrophe ’, points de suspension …
- * Cet ordre doit être le même que dans assets/polices/generer_polices_bitmap.py. */
-#define NB_PLAGES_POLICE 6
+/* La police du jeu (Bangers), au format TrueType : une seule police, chargée à plusieurs tailles. */
+#define FICHIER_POLICE DOSSIER_ASSETS "polices/Bangers-Regular.ttf"
 
-/* Charge une police « bitmap » : une image PNG où chaque caractère est dessiné dans une case.
- * (Le module TTF d'Allegro n'est pas compilé : il demanderait la bibliothèque FreeType.) */
-static ALLEGRO_FONT *chargerPolice(const char *fichier) {
-    int plages[2 * NB_PLAGES_POLICE] = { 32, 126, 160, 255, 338, 339, 8211, 8212, 8217, 8217, 8230, 8230 };
-    ALLEGRO_FONT *police = NULL;
-    ALLEGRO_BITMAP *image = al_load_bitmap(fichier);   /* charge l'image (module image) */
-
-    if (image != NULL) {
-        police = al_grab_font_from_bitmap(image, NB_PLAGES_POLICE, plages);   /* découpe les caractères */
-        al_destroy_bitmap(image);   /* la police a fait sa propre copie : on peut libérer l'image */
-    }
-    return police;
+/* Charge la police du jeu à la taille demandée (en pixels). Renvoie NULL si le fichier est introuvable. */
+static ALLEGRO_FONT *chargerPolice(int taille) {
+    return al_load_ttf_font(FICHIER_POLICE, taille, 0);   /* lit le fichier .ttf (module TTF) */
 }
 
 /* Arrête le programme avec un message clair si une initialisation a échoué.
@@ -49,6 +39,7 @@ void initialiserJeu(Jeu *const pJeu) {
     verifier(al_install_keyboard(), "installer le clavier");
     verifier(al_init_image_addon(), "initialiser le module des images");
     al_init_font_addon();                                   /* module des polices */
+    verifier(al_init_ttf_addon(), "initialiser le module des polices TTF");   /* lecture des fichiers .ttf */
 
     pJeu->fenetre = al_create_display(LARGEUR_FENETRE, HAUTEUR_FENETRE);   /* ouvre la fenêtre */
     verifier(pJeu->fenetre != NULL, "creer la fenetre");
@@ -64,12 +55,12 @@ void initialiserJeu(Jeu *const pJeu) {
     al_register_event_source(pJeu->fifo, al_get_timer_event_source(pJeu->timer));       /* tics du minuteur */
     al_register_event_source(pJeu->fifo, al_get_keyboard_event_source());               /* touches du clavier */
 
-    pJeu->policeTitre = chargerPolice(DOSSIER_ASSETS "polices/bangers-72.png");
-    pJeu->policeMoyenne = chargerPolice(DOSSIER_ASSETS "polices/bangers-40.png");
-    pJeu->policeTexte = chargerPolice(DOSSIER_ASSETS "polices/bangers-26.png");
-    pJeu->policePetite = chargerPolice(DOSSIER_ASSETS "polices/bangers-14.png");
+    pJeu->policeTitre = chargerPolice(72);
+    pJeu->policeMoyenne = chargerPolice(40);
+    pJeu->policeTexte = chargerPolice(26);
+    pJeu->policePetite = chargerPolice(14);
     verifier(pJeu->policeTitre != NULL && pJeu->policeMoyenne != NULL && pJeu->policeTexte != NULL
-             && pJeu->policePetite != NULL, "charger les polices du dossier " DOSSIER_ASSETS "polices/");
+             && pJeu->policePetite != NULL, "charger la police " FICHIER_POLICE);
 
     fichier = chargerSprites(&pJeu->sprites);   /* les images de assets/images/ (moteur/sprites.c) */
     if (fichier != NULL) {

@@ -26,17 +26,88 @@ endif ()
 set(ALLEGRO_TAG "5.2.11.3")
 set(ALLEGRO_PREFIX "${CMAKE_BINARY_DIR}/allegro-${ALLEGRO_TAG}")
 
-# Modules utilisés. Ils n'ont besoin d'aucune autre bibliothèque (pas de TTF, qui demanderait FreeType :
-# les polices du jeu sont donc des images, voir assets/polices/).
-set(ALLEGRO_MODULES allegro allegro_font allegro_primitives allegro_image)
+# Modules utilisés. Deux bibliothèques leur manquent sur les ordinateurs des étudiants : FreeType (pour
+# allegro_ttf, partout) et libpng (pour allegro_image, sur Mac). Elles sont compilées ci-dessous.
+set(ALLEGRO_MODULES allegro allegro_font allegro_ttf allegro_primitives allegro_image)
 if (APPLE)
     list(APPEND ALLEGRO_MODULES allegro_main)   # obligatoire sur macOS
 endif ()
 
 # Télécharge et compile Allegro pendant la configuration, une seule fois,
 # pour que CLion trouve les en-têtes immédiatement.
-if (NOT EXISTS "${ALLEGRO_PREFIX}/include/allegro5/allegro.h")
+# (On teste allegro_ttf.h : un ancien Allegro compilé sans le module TTF est recompilé automatiquement.)
+if (NOT EXISTS "${ALLEGRO_PREFIX}/include/allegro5/allegro_ttf.h")
     include(FetchContent)
+
+    # Sur Mac, Allegro lit les images PNG avec la bibliothèque libpng, absente de beaucoup de Mac
+    # (sans elle, aucune image ni police ne se charge). On la télécharge et on la compile ici,
+    # avant Allegro. Windows a son propre lecteur d'images : rien à faire.
+    set(_options_png "")
+    if (APPLE)
+        set(PNG_TAG "1.6.59")
+        set(PNG_PREFIX "${CMAKE_BINARY_DIR}/libpng-${PNG_TAG}")
+        FetchContent_Declare(libpng_src
+                URL https://github.com/pnggroup/libpng/archive/refs/tags/v${PNG_TAG}.tar.gz
+                DOWNLOAD_EXTRACT_TIMESTAMP TRUE
+                SOURCE_SUBDIR pas_de_sous_projet)   # télécharge seulement
+        FetchContent_MakeAvailable(libpng_src)
+        set(_build_png "${CMAKE_BINARY_DIR}/libpng-build-${PNG_TAG}")
+        execute_process(
+                COMMAND ${CMAKE_COMMAND} -S ${libpng_src_SOURCE_DIR} -B ${_build_png}
+                -G ${CMAKE_GENERATOR}
+                -DCMAKE_MAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}
+                -DCMAKE_C_COMPILER=${CMAKE_C_COMPILER}
+                -DCMAKE_BUILD_TYPE=Release
+                -DCMAKE_INSTALL_PREFIX=${PNG_PREFIX}
+                -DCMAKE_POSITION_INDEPENDENT_CODE=ON
+                -DPNG_SHARED=OFF -DPNG_STATIC=ON -DPNG_FRAMEWORK=OFF -DPNG_TESTS=OFF -DPNG_TOOLS=OFF
+                RESULT_VARIABLE _res)
+        if (_res EQUAL 0)
+            execute_process(COMMAND ${CMAKE_COMMAND} --build ${_build_png} --target install --parallel
+                    RESULT_VARIABLE _res)
+        endif ()
+        if (NOT _res EQUAL 0)
+            message(FATAL_ERROR "La compilation de libpng a échoué : voir les messages ci-dessus.")
+        endif ()
+        # Pour qu'Allegro utilise CETTE libpng (et pas une autre, ou aucune)
+        set(_options_png -DPNG_PNG_INCLUDE_DIR=${PNG_PREFIX}/include
+                         -DPNG_LIBRARY_RELEASE=${PNG_PREFIX}/lib/libpng16.a)
+    endif ()
+    # Le module TTF d'Allegro lit les polices .ttf avec la bibliothèque FreeType, absente des ordinateurs
+    # des étudiants (Windows, Mac et Linux). On la télécharge et on la compile ici, avant Allegro,
+    # sans ses options (zlib, PNG, HarfBuzz...) dont le jeu n'a pas besoin.
+    set(FT_TAG "2-14-3")
+    set(FT_PREFIX "${CMAKE_BINARY_DIR}/freetype-${FT_TAG}")
+    FetchContent_Declare(freetype_src
+            URL https://github.com/freetype/freetype/archive/refs/tags/VER-${FT_TAG}.tar.gz
+            DOWNLOAD_EXTRACT_TIMESTAMP TRUE
+            SOURCE_SUBDIR pas_de_sous_projet)   # télécharge seulement
+    FetchContent_MakeAvailable(freetype_src)
+    set(_build_ft "${CMAKE_BINARY_DIR}/freetype-build-${FT_TAG}")
+    execute_process(
+            COMMAND ${CMAKE_COMMAND} -S ${freetype_src_SOURCE_DIR} -B ${_build_ft}
+            -G ${CMAKE_GENERATOR}
+            -DCMAKE_MAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}
+            -DCMAKE_C_COMPILER=${CMAKE_C_COMPILER}
+            -DCMAKE_BUILD_TYPE=Release
+            -DCMAKE_INSTALL_PREFIX=${FT_PREFIX}
+            -DCMAKE_POSITION_INDEPENDENT_CODE=ON
+            -DBUILD_SHARED_LIBS=OFF
+            -DFT_DISABLE_ZLIB=ON -DFT_DISABLE_BZIP2=ON -DFT_DISABLE_PNG=ON
+            -DFT_DISABLE_HARFBUZZ=ON -DFT_DISABLE_BROTLI=ON
+            RESULT_VARIABLE _res)
+    if (_res EQUAL 0)
+        execute_process(COMMAND ${CMAKE_COMMAND} --build ${_build_ft} --target install --parallel
+                RESULT_VARIABLE _res)
+    endif ()
+    if (NOT _res EQUAL 0)
+        message(FATAL_ERROR "La compilation de FreeType a échoué : voir les messages ci-dessus.")
+    endif ()
+    # Pour qu'Allegro utilise CETTE FreeType (et pas une autre, ou aucune)
+    set(_options_freetype -DFREETYPE_LIBRARY=${FT_PREFIX}/lib/libfreetype.a
+                          -DFREETYPE_INCLUDE_DIR_ft2build=${FT_PREFIX}/include/freetype2
+                          -DFREETYPE_INCLUDE_DIR_freetype2=${FT_PREFIX}/include/freetype2)
+
     FetchContent_Declare(allegro_src
             URL https://github.com/liballeg/allegro5/archive/refs/tags/${ALLEGRO_TAG}.tar.gz
             DOWNLOAD_EXTRACT_TIMESTAMP TRUE
@@ -44,7 +115,7 @@ if (NOT EXISTS "${ALLEGRO_PREFIX}/include/allegro5/allegro.h")
     FetchContent_MakeAvailable(allegro_src)
 
     message(STATUS "Compilation d'Allegro ${ALLEGRO_TAG} (première fois : quelques minutes)…")
-    set(_build "${CMAKE_BINARY_DIR}/allegro-build-${ALLEGRO_TAG}")
+    set(_build "${CMAKE_BINARY_DIR}/allegro-build-${ALLEGRO_TAG}-ttf")
     execute_process(
             COMMAND ${CMAKE_COMMAND} -S ${allegro_src_SOURCE_DIR} -B ${_build}
             -G ${CMAKE_GENERATOR}
@@ -54,6 +125,8 @@ if (NOT EXISTS "${ALLEGRO_PREFIX}/include/allegro5/allegro.h")
             -DCMAKE_BUILD_TYPE=Release
             -DCMAKE_INSTALL_PREFIX=${ALLEGRO_PREFIX}
             -DWANT_EXAMPLES=OFF -DWANT_DEMO=OFF -DWANT_TESTS=OFF -DWANT_DOCS=OFF
+            ${_options_png}
+            ${_options_freetype}
             RESULT_VARIABLE _res)
     if (_res EQUAL 0)
         execute_process(
