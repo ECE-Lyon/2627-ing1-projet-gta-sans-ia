@@ -30,7 +30,7 @@ Dans `jouerPartie`, chaque type d'événement Allegro est traité par un `switch
 | Fichier | Rôle | Fonctions principales |
 |---|---|---|
 <<<<<<< HEAD
-| `jeu.h` / `jeu.c` | Initialisation d'Allegro, fenêtre, minuteur, polices bitmap, mini-carte ; pause. | `initialiserJeu`, `libererMemoireJeu`, `mettreEnPause` |
+| `jeu.h` / `jeu.c` | Initialisation d'Allegro, fenêtre, minuteur, polices (TTF), mini-carte ; pause. | `initialiserJeu`, `libererMemoireJeu`, `mettreEnPause` |
 | `menuPrincipal.h` / `.c` | Le menu (coucher de soleil, commandes, meilleurs scores). | `menuPrincipal`, `toucheEnfonceeDansMenuPrincipal`, `dessinerMenuPrincipal` |
 | `boucleDePartie.h` / `.c` | La boucle de jeu : clavier (flèches, E, F) → logique → dessin ; fin de partie et scores. | `nouvellePartie`, `jouerPartie` |
 | `affichage.h` / `.c` | Le dessin : ville (images PNG), feux, véhicules et personnages tournés (`al_draw_rotated_bitmap`), objectifs, flèche, HUD, mini-carte, écrans de pause et de fin. | `dessinerScene`, `dessinerPartie`, `dessinerPause`, `dessinerFinDePartie`, `creerMiniCarte` |
@@ -54,4 +54,4 @@ La caméra regarde le point `(cameraX, cameraY)` de la ville, et la direction `c
 
 ## Compatibilité
 
-Allegro 5.2.11.3 est téléchargé et compilé par `CMakeLists.txt`, avec seulement les modules `allegro`, `allegro_font`, `allegro_primitives` et `allegro_image` : ils n'ont besoin d'aucune autre bibliothèque. Les polices sont donc des **images** (`assets/polices/bangers-*.png`), chargées par `chargerPolice` (`jeu.c`), et non des fichiers TTF.
+Allegro 5.2.11.3 est téléchargé et compilé par `CMakeLists.txt`, avec seulement les modules `allegro`, `allegro_font`, `allegro_ttf`, `allegro_primitives` et `allegro_image`. Les bibliothèques dont ils ont besoin (FreeType pour les polices, et libpng sur Mac pour les images) sont compilées par `CMakeLists.txt`. La police du jeu est `assets/polices/Bangers-Regular.ttf`, chargée en 4 tailles par `chargerPolice` (`jeu.c`).
