@@ -401,7 +401,16 @@ L'onglet *Pull requests* affiche « 1 », mais la liste est vide ? Votre PR exis
 <details>
 <summary><b>CMake : « La compilation d'Allegro a échoué ».</b></summary>
 
-Vérifiez la connexion Internet, supprimez `cmake-build-debug`, rechargez CMake (*File → Reload CMake Project*). Sinon, envoyez le message à votre enseignant.
+- **Sous Windows, avec « Windows port requires DirectInput » ou « Compilateur trop ancien »** : CLion utilise un vieux MinGW (souvent `C:\MinGW`). Dans CLion : *File → Settings → Build, Execution, Deployment → Toolchains*, choisissez le MinGW fourni avec CLion (*Toolset* : **Bundled MinGW**) et remontez-le en premier avec la flèche vers le haut. Puis supprimez `cmake-build-debug` et rechargez CMake (*File → Reload CMake Project*).
+- **Sinon** : vérifiez la connexion Internet, supprimez `cmake-build-debug`, rechargez CMake. Si l'erreur revient, envoyez le message complet à votre enseignant.
+
+</details>
+<details>
+<summary><b>Le jeu s'arrête : « impossible de charger les polices ».</b></summary>
+
+- **Sur Mac**, si le dossier indiqué dans le message existe bien : Allegro a été compilé sans la bibliothèque libpng, qui lit les images PNG. Les dépôts créés avant le 11 décembre 2026 ont ce problème : remplacez votre `CMakeLists.txt` par [celui du sujet](CMakeLists.txt) (il compile libpng lui-même), supprimez le dossier `cmake-build-debug`, puis rechargez CMake (*File → Reload CMake Project*) et relancez le jeu.
+- **Si le dossier indiqué n'existe pas** (projet déplacé ou renommé après son premier chargement) : supprimez `cmake-build-debug` et rechargez CMake.
+- **Si le chemin contient OneDrive, iCloud ou des caractères spéciaux** : poussez votre travail, puis clonez à nouveau le dépôt dans un dossier simple (par exemple `C:\projets\`).
 
 </details>
 <details>

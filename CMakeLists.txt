@@ -4,6 +4,21 @@ project(viceCircuit C CXX)   # CXX : une partie d'Allegro est en C++
 set(CMAKE_C_STANDARD 99)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 
+# Sous Windows, Allegro demande un MinGW récent (MinGW-w64, celui fourni avec CLion).
+# L'ancien « MinGW » (souvent installé dans C:\MinGW, avec GCC 6) n'a pas DirectInput :
+# Allegro ne peut pas s'y compiler. On le détecte tout de suite, avec un message clair.
+if (WIN32 AND MINGW)
+    include(CheckIncludeFiles)
+    check_include_files("windows.h;dinput.h" COMPILATEUR_A_DIRECTINPUT)
+    if (NOT COMPILATEUR_A_DIRECTINPUT)
+        message(FATAL_ERROR "Compilateur trop ancien pour Allegro : ${CMAKE_C_COMPILER}\n"
+                "Dans CLion : File > Settings > Build, Execution, Deployment > Toolchains, "
+                "choisissez le MinGW fourni avec CLion (Toolset : Bundled MinGW) et remontez-le en premier "
+                "(fleche vers le haut). Puis supprimez le dossier cmake-build-debug et rechargez CMake "
+                "(File > Reload CMake Project).")
+    endif ()
+endif ()
+
 # ---------------------------------------------------------------------------
 # Allegro 5 : téléchargé et compilé automatiquement, sur tous les ordinateurs.
 # Pas besoin de l'installer : il faut seulement Internet au PREMIER chargement du projet.
