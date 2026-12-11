@@ -22,7 +22,7 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq --no-install-recommends pkg-config \
-            liballegro5-dev liballegro-image5-dev
+            liballegro5-dev liballegro-image5-dev liballegro-ttf5-dev
 
       - name: Compiler et lancer les tests
         run: bash .github/scripts/verifier.sh

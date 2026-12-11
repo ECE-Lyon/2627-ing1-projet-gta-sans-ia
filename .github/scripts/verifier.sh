@@ -71,7 +71,7 @@ done
 moteur=(moteur/*.c)
 if [ -f main.c ] && [ ${#moteur[@]} -gt 0 ] && command -v pkg-config >/dev/null && pkg-config --exists allegro-5; then
   modules=()
-  for m in allegro-5 allegro_main-5 allegro_primitives-5 allegro_image-5 allegro_font-5; do
+  for m in allegro-5 allegro_main-5 allegro_primitives-5 allegro_image-5 allegro_font-5 allegro_ttf-5; do
     pkg-config --exists "$m" && modules+=("$m")
   done
   echo ""
