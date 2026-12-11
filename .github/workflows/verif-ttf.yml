@@ -1,0 +1,73 @@
+# Vérification temporaire : polices TTF (FreeType compilée par CMake) sur Windows, Mac et Linux.
+name: Vérif TTF
+on:
+  push:
+    branches: [verif-ttf]
+jobs:
+  verif:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - name: Mac sans libpng ni FreeType de Homebrew
+        if: runner.os == 'macOS'
+        run: brew uninstall --ignore-dependencies libpng freetype || true
+      - name: Linux sans FreeType du système
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends libx11-dev libxcursor-dev libxrandr-dev \
+            libxinerama-dev libxi-dev libgl1-mesa-dev libglu1-mesa-dev libpng-dev libjpeg-dev
+          sudo apt-get remove -y -qq libfreetype-dev libfreetype6-dev || true
+      - name: Configurer (FreeType, libpng sur Mac, Allegro)
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then G=(-G "MinGW Makefiles"); else G=(); fi
+          cmake -S . -B build "${G[@]}" -DCMAKE_BUILD_TYPE=Debug 2>&1 | tee configure.log
+          grep -E "TTF addon|FreeType|libpng|Found PNG" configure.log || true
+      - name: Compiler le jeu et les tests
+        run: cmake --build build --parallel
+      - name: Charger la police TTF et une image
+        shell: bash
+        run: |
+          cat > verif.c <<'CEOF'
+          #include <stdio.h>
+          #include <allegro5/allegro.h>
+          #include <allegro5/allegro_font.h>
+          #include <allegro5/allegro_ttf.h>
+          #include <allegro5/allegro_image.h>
+          int main(int argc, char **argv) {
+              int tailles[4] = { 14, 26, 40, 72 }, i, ok = 1;
+              ALLEGRO_BITMAP *cible, *image;
+              (void) argc; (void) argv;
+              if (!al_init() || !al_init_image_addon() || !al_init_font_addon() || !al_init_ttf_addon()) { printf("init KO\n"); return 2; }
+              al_set_new_bitmap_flags(ALLEGRO_MEMORY_BITMAP);
+              cible = al_create_bitmap(600, 120);
+              al_set_target_bitmap(cible);
+              for (i = 0; i < 4; i++) {
+                  ALLEGRO_FONT *police = al_load_ttf_font("assets/polices/Bangers-Regular.ttf", tailles[i], 0);
+                  printf("Bangers %d : %s", tailles[i], police ? "OK" : "KO");
+                  if (police) {
+                      al_draw_text(police, al_map_rgb(255, 255, 255), 0, 0, 0, "Été à Fourvière… Œuvre — « ok »");
+                      printf(", hauteur de ligne %d, largeur %d\n", al_get_font_line_height(police),
+                             al_get_text_width(police, "Été à Fourvière"));
+                  } else printf("\n");
+                  ok = ok && police != NULL;
+              }
+              image = al_load_bitmap("assets/images/heros-0.png");
+              printf("image heros-0.png : %s\n", image ? "OK" : "KO");
+              ok = ok && image != NULL;
+              printf(ok ? "RESULTAT : OK\n" : "RESULTAT : ECHEC\n");
+              return ok ? 0 : 1;
+          }
+          CEOF
+          P=build/allegro-5.2.11.3
+          if [ "$RUNNER_OS" = "macOS" ]; then EXTRA="-lallegro_main -Wl,-rpath,$P/lib"; CC=clang;
+          elif [ "$RUNNER_OS" = "Linux" ]; then EXTRA="-Wl,-rpath,$P/lib"; CC=gcc;
+          else EXTRA=""; CC=gcc; cp $P/bin/*.dll . ; fi
+          $CC verif.c -I$P/include -L$P/lib -lallegro -lallegro_font -lallegro_ttf -lallegro_image $EXTRA -o verif
+          ./verif
