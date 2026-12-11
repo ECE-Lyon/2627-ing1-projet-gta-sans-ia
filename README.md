@@ -11,6 +11,7 @@
 | 📄 [Le sujet en PDF](docs/sujet.pdf) | ce README et toutes les annexes, à télécharger ou à imprimer |
 | 📘 [Guide Git](docs/guide-git.md) | travailler à plusieurs sur le même code |
 | 📝 [Guide Markdown](docs/guide-markdown.md) | mettre en forme un fichier `.md`, une issue, un commentaire |
+| 🔄 [Mettre à jour votre dépôt](docs/guide-mise-a-jour.md) | récupérer une correction du sujet, quand votre dépôt est déjà créé |
 | 💡 [Les indices](docs/indices/) | 3 indices par partie, à ouvrir un par un |
 | 🏃 [SCRUM.md](SCRUM.md) | le suivi de l'équipe : rôles, réunions |
 | 📈 [PROGRESSION.md](PROGRESSION.md) | les blocs commencés (et donc testés sur GitHub) |
@@ -403,6 +404,12 @@ L'onglet *Pull requests* affiche « 1 », mais la liste est vide ? Votre PR exis
 
 - **Sous Windows, avec « Windows port requires DirectInput » ou « Compilateur trop ancien »** : CLion utilise un vieux MinGW (souvent `C:\MinGW`). Dans CLion : *File → Settings → Build, Execution, Deployment → Toolchains*, choisissez le MinGW fourni avec CLion (*Toolset* : **Bundled MinGW**) et remontez-le en premier avec la flèche vers le haut. Puis supprimez `cmake-build-debug` et rechargez CMake (*File → Reload CMake Project*).
 - **Sinon** : vérifiez la connexion Internet, supprimez `cmake-build-debug`, rechargez CMake. Si l'erreur revient, envoyez le message complet à votre enseignant.
+
+</details>
+<details>
+<summary><b>Le sujet a été corrigé : comment récupérer la correction dans notre dépôt ?</b></summary>
+
+Votre dépôt ne reçoit pas les corrections du sujet tout seul. Suivez le [guide de mise à jour](docs/guide-mise-a-jour.md) : il explique comment récupérer les fichiers corrigés et liste toutes les mises à jour du sujet.
 
 </details>
 <details>

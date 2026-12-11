@@ -30,6 +30,7 @@ DOCUMENTS = [
     ("README.md", "Le sujet"),
     ("docs/guide-git.md", "Guide Git et GitHub"),
     ("docs/guide-markdown.md", "Guide Markdown"),
+    ("docs/guide-mise-a-jour.md", "Mettre à jour votre dépôt"),
     ("SCRUM.md", "Journal de l'équipe (SCRUM.md)"),
     ("EQUIPE.md", "L'équipe (EQUIPE.md)"),
     ("PROGRESSION.md", "La progression (PROGRESSION.md)"),
