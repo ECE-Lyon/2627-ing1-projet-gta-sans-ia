@@ -407,6 +407,12 @@ L'onglet *Pull requests* affiche « 1 », mais la liste est vide ? Votre PR exis
 
 </details>
 <details>
+<summary><b>« Merging is blocked » : impossible de fusionner la PR.</b></summary>
+
+Une règle de protection de `main` n'est pas remplie : une approbation manque, les tests tournent encore ou échouent, ou la branche n'est pas à jour. GitHub dit laquelle sous le message ; le [guide Git, § 4](docs/guide-git.md#4-pull-requests--ouvrir-relire-fusionner) explique que faire dans chaque cas, et comment traiter les modifications demandées par un relecteur.
+
+</details>
+<details>
 <summary><b>Le sujet a été corrigé : comment récupérer la correction dans notre dépôt ?</b></summary>
 
 Votre dépôt ne reçoit pas les corrections du sujet tout seul. Suivez le [guide de mise à jour](docs/guide-mise-a-jour.md) : il explique comment récupérer les fichiers corrigés et liste toutes les mises à jour du sujet.

@@ -38,7 +38,28 @@ Quand un coéquipier a poussé une branche (par exemple la branche du bloc, `blo
 
 **Relire.** Relire, c'est **comprendre** le code d'un coéquipier, et c'est la meilleure préparation à l'oral. Onglet *Files changed* : cliquez sur le **+** d'une ligne pour poser une question. Puis bouton vert **Submit review**, en haut à droite : choisissez *Approve* (« je l'ai lu et compris ») ou *Request changes* (« il faut modifier quelque chose »), puis validez avec **Submit review**.
 
+**Traiter les modifications demandées.** Le relecteur a choisi *Request changes* ? On ne crée **pas** de nouvelle PR : on continue sur la même branche, et la PR se met à jour toute seule.
+
+1. Lisez ses commentaires sur GitHub : onglet *Conversation*, ou *Files changed* pour ceux qui portent sur une ligne.
+2. Dans CLion, placez-vous sur **la branche de la PR** (son nom est affiché en haut à gauche de la fenêtre), modifiez le code, vérifiez qu'il compile et que les tests passent.
+3. Commitez (`Ctrl+K`, sur Mac `⌘ K`) puis poussez (`Ctrl+Shift+K`, sur Mac `⌘ ⇧ K`). Sur GitHub, votre commit apparaît dans la PR et les tests se relancent.
+4. Répondez à chaque commentaire (« corrigé dans le dernier commit », ou une question si vous n'êtes pas d'accord), puis cliquez sur **Resolve conversation**.
+5. Colonne de droite, rubrique *Reviewers* : cliquez sur l'icône 🔄 à côté du nom du relecteur (*Re-request review*). Il relit vos changements, puis approuve.
+
+> [!TIP]
+> Vous pouvez aussi lire et traiter les commentaires **dans CLion** : *View → Tool Windows → Pull Requests* (connectez d'abord votre compte GitHub dans *Settings → Version Control → GitHub*). Ouvrez la PR : les commentaires du relecteur s'affichent à côté des lignes concernées, et vous pouvez y répondre sans quitter CLion.
+
 **Fusionner.** Le bouton *Merge* ne devient vert que si les tests passent **et** qu'un coéquipier a approuvé. Supprimez ensuite la branche (*Delete branch*).
+
+**« Merging is blocked » ?** Une règle de protection de `main` n'est pas encore remplie. GitHub dit laquelle juste en dessous, dans le cadre de fusion en bas de la PR :
+
+| Ce qui est écrit | Pourquoi | Que faire |
+|---|---|---|
+| *Review required* / *At least 1 approving review is required* | Personne n'a encore approuvé, ou un nouveau commit (une correction, une résolution de conflit) a annulé l'approbation. | Un coéquipier, **pas l'auteur**, approuve : *Files changed* → **Submit review** → *Approve* → **Submit review**. |
+| Le même message, alors qu'un coéquipier vient d'approuver | Ce coéquipier a lui-même poussé le dernier commit (en résolvant le conflit, par exemple) : on n'approuve pas son propre commit. | Un **autre** membre approuve. |
+| *Required status check "tests" is expected* ou *in progress* | Les tests de GitHub tournent encore sur le dernier commit (1 à 2 minutes). | Attendez ✅ **tests**, puis rechargez la page. |
+| *Some checks were not successful* (❌ **tests**) | Les tests échouent, par exemple à cause d'un marqueur de conflit `<<<<<<<` oublié dans un fichier `.c`. | *Details* à côté de ❌ pour lire l'erreur ; corrigez sur la branche et poussez. |
+| *This branch is out-of-date with the base branch* | `main` a avancé depuis votre dernier commit, et le dépôt exige une branche à jour. | Bouton **Update branch**, attendez les tests, puis fusionnez. |
 
 **Les tests.** En bas de la PR : ✅, ❌ ou 🟡. Cliquez sur *Details* pour lire la sortie, par exemple :
 ```
