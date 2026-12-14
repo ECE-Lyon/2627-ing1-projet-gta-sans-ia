@@ -427,7 +427,7 @@ Votre dépôt ne reçoit pas les corrections du sujet tout seul. Suivez le [guid
 <details>
 <summary><b>Le jeu s'arrête : « impossible de charger les polices ».</b></summary>
 
-- **Sur Mac**, si le dossier indiqué dans le message existe bien : Allegro a été compilé sans la bibliothèque libpng, qui lit les images PNG. Les dépôts créés avant le 11 décembre 2026 ont ce problème : remplacez votre `CMakeLists.txt` par [celui du sujet](CMakeLists.txt) (il compile libpng lui-même), supprimez le dossier `cmake-build-debug`, puis rechargez CMake (*File → Reload CMake Project*) et relancez le jeu.
+- **Si le dossier indiqué dans le message existe bien** (sur Mac ou sous Windows) : Allegro a été compilé sans la bibliothèque libpng, qui lit les images PNG. Les dépôts créés avant le 14 décembre 2026 ont ce problème : récupérez le `CMakeLists.txt` du sujet (il compile libpng lui-même) en suivant le [guide de mise à jour](docs/guide-mise-a-jour.md), puis rechargez CMake (*File → Reload CMake Project*) : Allegro se recompile tout seul. Relancez ensuite le jeu.
 - **Si le dossier indiqué n'existe pas** (projet déplacé ou renommé après son premier chargement) : supprimez `cmake-build-debug` et rechargez CMake.
 - **Si le chemin contient OneDrive, iCloud ou des caractères spéciaux** : poussez votre travail, puis clonez à nouveau le dépôt dans un dossier simple (par exemple `C:\projets\`).
 
