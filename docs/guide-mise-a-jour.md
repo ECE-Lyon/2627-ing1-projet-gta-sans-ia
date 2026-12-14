@@ -2,14 +2,14 @@
 
 Votre dépôt est une **copie** du dépôt du sujet, faite le jour où vous avez cliqué sur *Use this template*. Quand votre enseignant corrige le sujet ensuite (un problème de compilation, par exemple), votre copie ne reçoit **pas** la correction toute seule. Et comme elle ne partage pas l'historique du sujet, on ne peut pas simplement « fusionner » le sujet dans votre dépôt : on récupère les fichiers corrigés **un par un**.
 
-Ce guide explique comment faire, puis liste les mises à jour du sujet (§ 5) : à chaque fois, quels fichiers récupérer, et qui doit le faire.
+Ce guide explique comment faire, puis liste les mises à jour du sujet ([§ 5](#5-les-mises-à-jour-du-sujet)) : à chaque fois, quels fichiers récupérer, et qui doit le faire.
 
 > [!IMPORTANT]
-> **Ne récupérez que les fichiers indiqués au § 5.** N'écrasez jamais vos propres fichiers : votre code dans `logique/`, vos réponses dans `reponses/`, `EQUIPE.md`, `SCRUM.md`, `PROGRESSION.md`…
+> **Ne récupérez que les fichiers indiqués au [§ 5](#5-les-mises-à-jour-du-sujet).** N'écrasez jamais vos propres fichiers : votre code dans `logique/`, vos réponses dans `reponses/`, `EQUIPE.md`, `SCRUM.md`, `PROGRESSION.md`…
 
 ## 1. Avant de commencer
 
-- Un seul membre fait la mise à jour, pendant que les autres regardent (ou en appel vidéo) ; les autres la récupéreront à la fin (§ 4).
+- Un seul membre fait la mise à jour, pendant que les autres regardent (ou en appel vidéo) ; les autres la récupéreront à la fin ([§ 4](#4-après-la-mise-à-jour)).
 - Comme pour tout changement, on travaille **sur une branche** (une copie de `main` où l'on modifie sans risque), puis on passe par une **Pull Request** (PR : la demande d'intégrer la branche dans `main`), relue par un coéquipier.
 - Dans CLion, revenez sur `main` et mettez-la à jour (`Ctrl+T`, sur Mac `⌘ T`), puis créez une branche : nom de la branche en haut à gauche → **New Branch…** → `prenom/maj-sujet` → **Create**.
 
@@ -23,7 +23,7 @@ C'est la plus simple quand il y a peu de fichiers.
 4. Dans CLion, `Ctrl+K` (sur Mac `⌘ K`) : double-cliquez sur le fichier pour voir les différences avec votre version. Elles doivent correspondre à la mise à jour, et à rien d'autre.
 5. Pour **supprimer** un fichier demandé par la mise à jour : clic droit dessus dans CLion → **Delete**.
 
-Passez ensuite au § 4.
+Passez ensuite au [§ 4](#4-après-la-mise-à-jour).
 
 ## 3. Méthode B : avec Git (plusieurs fichiers)
 
@@ -41,7 +41,7 @@ git remote add sujet https://github.com/ECE-Lyon/2627-ing1-projet-gta-sans-ia.gi
    ```
    git fetch sujet
    ```
-2. Récupérez chaque fichier indiqué au § 5, un par commande. Par exemple :
+2. Récupérez chaque fichier indiqué au [§ 5](#5-les-mises-à-jour-du-sujet), un par commande. Par exemple :
    ```
    git checkout sujet/main -- CMakeLists.txt
    ```
@@ -62,7 +62,7 @@ git remote add sujet https://github.com/ECE-Lyon/2627-ing1-projet-gta-sans-ia.gi
 
 ## 4. Après la mise à jour
 
-1. Si `CMakeLists.txt` a changé : *File → Reload CMake Project* (avec Internet). Le premier chargement peut reprendre quelques minutes, le temps de recompiler Allegro. Si le § 5 le demande, supprimez d'abord le dossier `cmake-build-debug`.
+1. Si `CMakeLists.txt` a changé : *File → Reload CMake Project* (avec Internet). Le premier chargement peut reprendre quelques minutes, le temps de recompiler Allegro. Si le [§ 5](#5-les-mises-à-jour-du-sujet) le demande, supprimez d'abord le dossier `cmake-build-debug`.
 2. Vérifiez que tout marche : lancez **`viceCircuit`**, puis les tests de vos blocs déjà faits (configurations `test_…`).
 3. Commitez (`Ctrl+K`), avec un message comme « Mise à jour du sujet du 11 décembre », puis **Commit and Push**.
 4. Sur GitHub, ouvrez une PR vers `main`. Dans sa description, effacez le modèle et écrivez la mise à jour récupérée (« CMakeLists.txt du sujet du 11 décembre »). Un coéquipier relit et approuve, puis fusionnez.

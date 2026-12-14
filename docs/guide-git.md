@@ -102,7 +102,7 @@ Dans la PR, bouton **Resolve conflicts** : GitHub affiche le fichier avec les ma
 
 Au début du bloc, le rédacteur crée la **branche du bloc** (`bloc-C`) depuis `main`, y ajoute la lettre du bloc dans `PROGRESSION.md` et la pousse. Ensuite, **chacun travaille sur sa propre branche** :
 
-1. récupérez la branche du bloc (§ 3), puis, depuis celle-ci, *New Branch* : `prenom/bloc-C` ;
+1. récupérez la branche du bloc ([§ 3](#3-récupérer-une-branche-dans-clion)), puis, depuis celle-ci, *New Branch* : `prenom/bloc-C` ;
 2. codez votre partie, commitez, poussez ;
 3. ouvrez une PR **en brouillon** avec **base : `bloc-C`** (pas `main` !) ; ses tests peuvent être rouges tant que les parties des autres manquent ;
 4. quand votre partie est finie : **Ready for review**, puis un coéquipier relit et approuve ; vous fusionnez dans `bloc-C` ;
