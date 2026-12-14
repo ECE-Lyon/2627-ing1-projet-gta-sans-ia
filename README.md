@@ -18,6 +18,9 @@
 | 🔤 [NOTIONS.md](NOTIONS.md) | les notions de C utilisées dans le projet |
 | ⚙️ [moteur/README.md](moteur/README.md) | la partie graphique, déjà écrite |
 
+> [!TIP]
+> **Les petits triangles ▸ cachent de l'aide.** Sur GitHub, cliquez sur une ligne précédée d'un triangle ▸ pour la déplier : exemples, explications pas à pas, réponses de la FAQ… Le triangle devient ▾ ; cliquez à nouveau pour replier.
+
 ![1. Le principe](docs/images/bandeaux/01-principe.jpg)
 
 ## 1. Le principe
